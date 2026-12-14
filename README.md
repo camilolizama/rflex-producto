@@ -8,6 +8,7 @@ Portal de herramientas de inteligencia de producto de rFlex. HTML estático serv
 |---|---|
 | `index.html` | El portal: lista de herramientas |
 | `mapa/index.html` | Mapa de tickets v3.5.x, variante publicable (solo dato vivo) |
+| `caldera/index.html` | La caldera de Kamaji, variante publicable (sin datos; la genera `caldera/publicar.py` del repositorio kamaji) |
 | `publicar.py` | `py publicar.py <completa.html> mapa/index.html` |
 
 Publicar = `git push` a `main`. Settings → Pages → rama `main`, carpeta `/ (root)`.

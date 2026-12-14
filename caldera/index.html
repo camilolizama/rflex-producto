@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>La caldera de Kamaji</title>
+<meta name="claude:search" content="Tablero de la caldera de Kamaji: muestra en qué sala del flujo está cada solicitud de producto, a quién se espera y seis indicadores de mejora. Se filtra por persona y cada ficha abre su detalle. Arriba hay una sala de calderas animada en pixel art, con un sobre por solicitud. Tema oscuro con la marca rFlex; es un tablero de seguimiento tipo kanban con métricas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --morado:#7e33a7;--morado-50:#be99d3;--morado-150:#5e267d;
+  --turquesa:#00d2c6;--turquesa-25:#bff4f1;
+  --indigo:#2c0f8d;--indigo-200:#160846;--indigo-150:#210b6a;--indigo-125:#260d7b;--indigo-50:#9687c6;--indigo-25:#cac3e2;
+  --lima:#acd400;--menta:#cce0d9;--naranjo:#ff8031;
+  --fondo:var(--indigo-200);--card:var(--indigo-150);--card-2:var(--indigo-125);
+  --texto:#ffffff;--texto-2:var(--indigo-25);--borde:rgba(255,255,255,.12);
+  --r-pill:20px;--r-card:16px;--r-icon:11px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:'Outfit',system-ui,sans-serif;font-weight:300;font-size:15px;line-height:1.45}
+a{color:var(--turquesa);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{font-weight:600;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 44px}
+.card{background:var(--card);border:1px solid var(--borde);border-radius:var(--r-card)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:3px 11px;font-size:13px;font-weight:400;border:1px solid var(--borde);color:var(--texto);background:transparent;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.sec{margin-top:36px}.sec>h2{font-size:21px;margin-bottom:4px}.sec>p.sub{margin:0 0 16px;color:var(--texto-2)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.puerta{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.puerta[hidden]{display:none}
+.puerta .caja{max-width:440px;width:100%;padding:28px 26px;text-align:center}
+.puerta svg.logo{height:30px;width:auto}
+.puerta h1{font-size:26px;margin:18px 0 6px}.puerta h1 mark{background:var(--morado);color:#fff;padding:0 8px}
+.puerta p{color:var(--texto-2);margin:8px 0}
+.puerta button{font:500 15px 'Outfit',sans-serif;cursor:pointer;border-radius:var(--r-pill);border:0;padding:10px 22px;margin-top:14px;background:var(--turquesa);color:var(--indigo-200)}
+.puerta button.sec2{background:transparent;color:#fff;border:1px solid var(--borde)}
+.puerta button[hidden]{display:none}
+.puerta .msg{min-height:22px;color:#fff}
+.sesion{font:inherit;color:var(--turquesa);background:none;border:0;padding:0;cursor:pointer}
+</style>
+<div class="puerta" id="puerta" hidden><div class="caja card">
+  <span id="logo-p"></span>
+  <h1>La <mark>caldera</mark> de Kamaji</h1>
+  <p>En qué sala está cada solicitud de producto, a quién se espera y los indicadores de mejora.</p>
+  <p class="msg" id="p-msg" aria-live="polite"></p>
+  <button id="p-google" hidden>Entrar con Google</button>
+  <button id="p-salir" class="sec2" hidden>Cerrar sesión</button>
+  <p style="font-size:13px">Solo cuentas <b>@rflex.cl</b>. La sesión del portal rflex.producto sirve aquí.</p>
+</div></div>
+<div class="wrap" id="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top svg.logo{height:30px;width:auto}
+.triada{display:flex;gap:6px}.triada i{width:13px;height:13px;border-radius:50%;display:block}
+</style>
+<header class="top">
+  <span id="logo"></span>
+  <span class="triada" aria-hidden="true"><i style="background:var(--morado)"></i><i style="background:var(--turquesa)"></i><i style="border:1.5px solid #fff"></i></span>
+</header>
+<style>
+.cab2{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 28px}
+.cab2 h1{font-size:34px;line-height:1.1}
+.cab2 h1 mark{background:var(--morado);color:#fff;padding:0 8px;border-radius:0}
+.cab2 p{margin:8px 0 0;color:var(--texto-2);font-size:16px}
+.resumen{display:flex;flex-wrap:wrap;gap:8px}.resumen b{font-weight:600}
+.grilla{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:18px;align-items:start;margin-top:18px}
+@media (max-width:960px){.grilla{grid-template-columns:1fr}}
+.escena{position:relative;aspect-ratio:640/400;border-radius:var(--r-card);overflow:hidden;border:2px solid var(--indigo-50);background:#140e0c}
+.escena canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+.etq{position:absolute;pointer-events:none;color:#fff;background:rgba(20,10,6,.8);border-radius:6px;padding:0 6px;white-space:nowrap;font:500 clamp(8px,.95vw,12.5px)/1.35 'Outfit',sans-serif}
+.etq b{color:var(--turquesa);font-weight:600;margin-left:4px}.etq.lat b{color:var(--naranjo)}.etq.cero{color:var(--indigo-50)}.etq.cero b{color:var(--indigo-50)}
+.bur{position:absolute;transform:translate(-50%,-100%);background:#fff;color:var(--indigo-200);font:500 clamp(8px,.9vw,12px)/1.2 'Outfit',sans-serif;padding:3px 8px;border-radius:9px;white-space:nowrap;pointer-events:none;z-index:2}
+.bur::after{content:"";position:absolute;left:50%;bottom:-4px;width:7px;height:7px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+.bur[hidden]{display:none}
+.leyenda{margin:10px 0 0;color:var(--texto-2);font-size:13.5px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.leyenda button{font-family:inherit;cursor:pointer}
+#caja{padding:14px}
+#panel{max-height:calc((100vw - 48px) * .40);min-height:340px;overflow:auto;margin-top:10px;padding-right:2px}
+@media (max-width:960px){#panel{max-height:none}}
+.busca{display:flex;align-items:center;gap:8px}
+.busca input{flex:1;min-width:0;font:400 14px 'Outfit',sans-serif;color:#fff;background:var(--card-2);border:1px solid var(--borde);border-radius:var(--r-pill);padding:7px 14px}
+.busca input::placeholder{color:var(--indigo-50)}.busca input:focus{outline:2px solid var(--turquesa);outline-offset:1px}
+.busca span{font-size:12.5px;color:var(--texto-2);white-space:nowrap}
+.sol .ti{display:block;font-size:12.5px;line-height:1.3;margin-top:2px}
+.etq.llave{background:#fff;color:var(--indigo-200);font-weight:600;z-index:1}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:3}
+.zoom button{font:500 14px 'Outfit',sans-serif;min-width:30px;height:30px;padding:0 10px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,.25);background:rgba(22,8,70,.85);color:#fff;cursor:pointer}
+.zoom button:hover{border-color:var(--turquesa)}
+.tip{position:absolute;z-index:4;pointer-events:none;background:#fff;color:var(--indigo-200);border-radius:var(--r-icon);padding:6px 10px;font-size:12.5px;line-height:1.3;max-width:250px;font-weight:400}
+.tip b{font-weight:600}.tip i{color:var(--morado);font-style:normal}.tip[hidden]{display:none}
+.menu{position:absolute;z-index:5;background:#fff;color:var(--indigo-200);border-radius:var(--r-icon);padding:6px;min-width:210px;font-size:13px}
+.menu[hidden]{display:none}.menu .mt{font-weight:600;padding:4px 10px 6px}
+.menu button,.menu a{display:block;width:100%;text-align:left;font:400 13px 'Outfit',sans-serif;color:var(--indigo-200);background:transparent;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.menu button:hover,.menu a:hover{background:#eae7f4;text-decoration:none}.menu hr{border:0;border-top:1px solid #d5cfe8;margin:4px 0}
+.etq[hidden]{display:none}
+#panel h3{font-size:17px;margin:0 0 8px}
+#panel .ficha{border:0;padding:0;background:transparent}
+#panel p{color:var(--texto-2);margin:6px 0}
+button.sol{display:block;width:100%;text-align:left;font-family:inherit;font-weight:300;font-size:13.5px;color:#fff;background:transparent;border:1px solid var(--borde);border-radius:var(--r-icon);padding:9px 11px;margin-bottom:8px;cursor:pointer}
+button.sol:hover{border-color:var(--turquesa)}
+button.sol.tenue{opacity:.35}
+.sol .t{font-weight:500;display:block}.sol .m{color:var(--texto-2);display:block;font-size:12.5px}
+.pips{display:flex;gap:3px;margin:7px 0 5px}.pips i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
+.volver{font-family:inherit;cursor:pointer;margin-bottom:12px}
+</style>
+<section class="cab2">
+  <div><h1>La <mark>caldera</mark> de Kamaji</h1><p id="corte"></p></div>
+  <div class="resumen" id="resumen"></div>
+</section>
+<div class="grilla">
+  <section aria-label="Sala de calderas">
+    <div class="escena" id="escena"><div class="zoom"><button id="zmas" aria-label="Acercar">+</button><button id="zmenos" aria-label="Alejar">−</button><button id="ztodo">Ver todo</button></div><div class="tip" id="tip" hidden></div><div class="menu" id="menu" hidden></div><canvas id="sala" role="img" aria-label="Sala de calderas en pixel art isométrico: trece salas, una por estado, con un sobre por cada solicitud y susuwatari que los mueven. La lista del panel tiene el mismo contenido."></canvas></div>
+    <div class="leyenda"><span>Clic: abre la ficha. Clic derecho: menú para acercar, alejar y abrir hilos. Doble clic: acerca la sala. Ctrl + rueda: zoom. Arrastra para moverte y Esc para ver todo. La banderita naranja marca plazo de cliente.</span><button class="pill" id="pausa">Pausar</button></div>
+  </section>
+  <aside class="card" id="caja"><div class="busca"><input id="q" type="search" placeholder="Buscar por key o título: PBP, SP, cliente" aria-label="Buscar solicitudes por key o título"><span id="q-n"></span></div><div id="panel" aria-live="polite"></div></aside>
+</div>
+
+<style>
+.tira{display:flex;flex-wrap:wrap;gap:8px}
+.tira .pill{cursor:pointer;font-family:inherit}
+.tira .pill b{font-weight:600}
+.tira .pill.vacia{color:var(--indigo-50);cursor:default}
+.tira .pill.on{background:var(--card-2);border-color:var(--turquesa)}
+.tira .pill.lat.on{border-color:var(--naranjo)}
+.filtro{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px}
+.filtro span.l{color:var(--texto-2);font-size:13px;margin-right:2px}
+.filtro button{font-family:inherit;cursor:pointer}
+.filtro button.act{background:var(--lima);color:var(--indigo-200);border-color:var(--lima);font-weight:500}
+.sala{margin-top:22px}
+.sala-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sala-h h3{font-size:18px}.sala-h .av{color:var(--texto-2);font-size:13px}
+.desp.sala .n,.sala-h .n{background:var(--turquesa);color:var(--indigo-200);font-weight:600;border-radius:var(--r-pill);padding:1px 11px;font-size:14px}
+.sala.lat .n{background:var(--naranjo)}
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.ficha{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ficha .cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ficha .item{font-weight:600;font-size:16px}.ficha .cli{color:var(--turquesa);font-weight:400}
+.ficha .tit{font-weight:400;line-height:1.3}
+.ficha .pel{display:flex;flex-wrap:wrap;gap:6px}
+.ficha .pel .pill{background:var(--card-2)}
+.ficha .meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--texto-2);font-size:13px}
+.ficha .meta b{color:#fff;font-weight:500}
+.plazo{background:var(--naranjo);color:var(--indigo-200);border-color:var(--naranjo);font-weight:600}
+.plazo.ok{background:transparent;color:#fff;border-color:var(--borde);font-weight:400}
+.prs{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.prs div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--borde);padding-top:4px}
+details{font-size:13px;color:var(--texto-2)}details summary{cursor:pointer;color:var(--indigo-25)}
+details ul{margin:6px 0 0;padding-left:18px}details li{margin-bottom:4px}
+.links{display:flex;gap:14px;font-size:13px}
+.nada{color:var(--texto-2);padding:14px 0}
+</style>
+<section class="sec">
+  <h2>Sala por sala</h2>
+  <p class="sub">Cada sala se despliega, y dentro de ella cada solicitud. El filtro también atenúa los sobres de la escena.</p>
+  <div class="tira" id="tira"></div>
+  <div class="filtro" id="filtro"></div>
+  <div id="salas"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.kpi{padding:16px 18px;border-top:4px solid var(--turquesa);border-radius:var(--r-card)}
+.kpi.m{border-top-color:var(--morado-50)}.kpi.n{border-top-color:var(--naranjo)}.kpi.l{border-top-color:var(--lima)}
+.kpi .et{color:var(--texto-2);font-size:13.5px}
+.kpi .v{font-size:38px;font-weight:600;line-height:1.1;margin:6px 0 2px;white-space:normal}
+.kpi .v small{font-size:15px;font-weight:300;color:var(--texto-2);margin-left:6px}
+.kpi .d{font-size:13.5px}.kpi .lb{margin-top:10px;padding-top:8px;border-top:1px solid var(--borde);font-size:13px;color:var(--texto-2)}
+.kpi .lb b{color:#fff;font-weight:500}
+.tabla{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;overflow:hidden;border-radius:var(--r-card);border:1px solid var(--borde)}
+.tabla th{background:var(--morado);text-align:left;font-weight:500;padding:9px 12px}
+.tabla td{padding:8px 12px;border-top:1px solid var(--borde);background:var(--card);vertical-align:top}
+.tabla td.c,.tabla th.c{text-align:right}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;margin-top:22px}
+.dos h3{font-size:16px;margin-bottom:4px}.scroll{overflow-x:auto}.nota{margin:0 0 10px;color:var(--texto-2);font-size:13px}
+.desp{border:1px solid var(--borde);border-radius:var(--r-icon);background:var(--card);margin-bottom:8px;color:#fff;font-size:13.5px}
+.desp summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:10px 12px;cursor:pointer;color:#fff}
+.desp summary .k b{font-weight:600}.desp summary .ti{display:block;color:var(--texto-2);font-size:12.5px;line-height:1.3}
+.desp summary .der{text-align:right;color:var(--texto-2);font-size:12.5px;line-height:1.35}.desp summary .der b{color:#fff;font-weight:500;font-size:13.5px}
+.desp .pill.lista{background:var(--lima);color:var(--indigo-200);border-color:var(--lima);font-weight:500}
+.desp .cuerpo{padding:2px 12px 12px;border-top:1px solid var(--borde)}
+.desp .cuerpo p{margin:8px 0 0;color:var(--texto-2);font-size:13px}
+.hija{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--borde);font-size:13px}
+.hija span.s{color:var(--texto-2)}
+.desp.sala{margin-top:10px}.desp.sala>summary{padding:12px 14px}.desp.sala>summary b{font-size:16px}.desp.sala .n{margin-right:6px}
+.desp.sala>.cuerpo{padding:10px 12px 4px}.desp.fila{background:var(--card-2)}.desp.fila .ficha{border:0;background:transparent;padding:10px 0 0}
+.gh{font-size:17px;margin:28px 0 0}.grafs{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:10px}
+.graf{padding:14px 16px}.graf .gt{font-weight:500;font-size:14.5px}.graf .gt span{display:block;font-weight:300;font-size:12.5px;color:var(--texto-2)}
+.graf .gl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--texto-2);margin:8px 0 2px}.graf .gl i,.gtip i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.graf .gl b{color:#fff;font-weight:600}
+.graf .gp{position:relative}.graf svg{display:block;width:100%;height:auto}.graf .eje{fill:var(--indigo-25);font:400 10.5px 'Outfit',sans-serif}
+.gtip{position:absolute;top:6px;background:#fff;color:var(--indigo-200);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.4;pointer-events:none;white-space:nowrap}.gtip[hidden]{display:none}.gtip b{font-weight:600}
+.graf details{margin-top:6px}.graf .tabla{margin-top:6px;font-size:12.5px}
+.preg{padding:9px 0;border-bottom:1px solid var(--borde);font-size:13px}.preg .tx{color:var(--texto-2);margin:3px 0 5px;line-height:1.35}.preg b{font-weight:500}
+</style>
+<section class="sec" id="indicadores">
+  <h2>Indicadores de mejora</h2>
+  <p class="sub">Los seis de la línea base del 10-12-2026, calculados con las fechas de cada nota.</p>
+  <div class="kpis" id="kpis"></div>
+  <h3 class="gh">Evolución</h3>
+  <div class="filtro" id="graf-ctl"></div>
+  <div class="grafs" id="grafs"></div>
+  <div class="dos">
+    <div><h3>Desarrollo y PR, por solicitud</h3><p class="nota">La sala «PR listo» cuenta solicitudes completas. Aquí está cada solicitud padre, y al desplegarla, sus PR con su SP y su tarea.</p><div id="t-pr"></div></div>
+    <div><h3>Preguntas abiertas, por responsable</h3><p class="nota">Al desplegar, cada pregunta con el enlace a su hilo.</p><div id="t-preg"></div></div>
+  </div>
+</section>
+
+<style>
+.pie{margin-top:44px;padding-top:18px;border-top:1px solid var(--borde);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--texto-2);font-size:13.5px}
+.pie strong{color:var(--turquesa);font-weight:700}
+#avisos{margin-top:28px}
+</style>
+<section id="avisos"></section>
+<footer class="pie">
+  <span>Ecosistema que <strong>conecta</strong> la gestión clínica</span>
+  <span><span id="pie-fuente"></span><span id="pie-sesion"></span></span>
+</footer>
+</div>
+
+<script>
+let D = /*__DATOS__*/null;       // el corte incrustado por metricas/calcular.py; null en la variante publicable
+const CONFIG = {"supabaseUrl": "https://xjcitojirvlwjcwoarty.supabase.co", "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhqY2l0b2ppcnZsd2pjd29hcnR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwMzM4MzEsImV4cCI6MjA5MTYwOTgzMX0.F0dHkUgnrv9_ksuocoX5yObbKkTzXduSaKvoeZniuFc", "dominio": "rflex.cl"}; // la conexión, que inyecta caldera/publicar.py; null en la copia con datos
+const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="301" zoomAndPan="magnify" viewBox="0 0 225.75 56.999997" height="76" preserveAspectRatio="xMidYMid meet" version="1.0"><defs><clipPath id="c1419aa131"><path d="M 26.351562 0.03125 L 54.148438 0.03125 L 54.148438 55.410156 L 26.351562 55.410156 Z M 26.351562 0.03125 " clip-rule="nonzero"/></clipPath><clipPath id="2b50344936"><path d="M 54.148438 2.441406 C 54.148438 1.109375 53.070312 0.03125 51.738281 0.03125 L 28.871094 0.03125 C 27.539062 0.03125 26.460938 1.109375 26.460938 2.441406 L 26.460938 53 C 26.460938 54.332031 27.539062 55.410156 28.871094 55.410156 C 30.203125 55.410156 31.28125 54.332031 31.28125 53 L 31.28125 30.824219 L 50.109375 30.824219 C 51.441406 30.824219 52.519531 29.746094 52.519531 28.414062 C 52.519531 27.082031 51.441406 26.003906 50.109375 26.003906 L 31.28125 26.003906 L 31.28125 4.851562 L 51.738281 4.851562 C 53.070312 4.851562 54.148438 3.773438 54.148438 2.441406 Z M 54.148438 2.441406 " clip-rule="nonzero"/></clipPath><clipPath id="a53b491c76"><path d="M 0.371094 0.03125 L 28.148438 0.03125 L 28.148438 55.410156 L 0.371094 55.410156 Z M 0.371094 0.03125 " clip-rule="nonzero"/></clipPath><clipPath id="da4836ad82"><path d="M 28.148438 2.441406 C 28.148438 1.109375 27.070312 0.03125 25.738281 0.03125 L 2.871094 0.03125 C 1.539062 0.03125 0.460938 1.109375 0.460938 2.441406 L 0.460938 53 C 0.460938 54.332031 1.539062 55.410156 2.871094 55.410156 C 4.203125 55.410156 5.28125 54.332031 5.28125 53 L 5.28125 30.824219 L 24.109375 30.824219 C 25.441406 30.824219 26.519531 29.746094 26.519531 28.414062 C 26.519531 27.082031 25.441406 26.003906 24.109375 26.003906 L 5.28125 26.003906 L 5.28125 4.851562 L 25.738281 4.851562 C 27.070312 4.851562 28.148438 3.773438 28.148438 2.441406 Z M 28.148438 2.441406 " clip-rule="nonzero"/></clipPath><clipPath id="1e570e47b0"><rect x="0" width="29" y="0" height="56"/></clipPath><clipPath id="27f0e1b099"><path d="M 61.46875 0.03125 L 66.308594 0.03125 L 66.308594 55.429688 L 61.46875 55.429688 Z M 61.46875 0.03125 " clip-rule="nonzero"/></clipPath><clipPath id="882523393a"><path d="M 63.878906 55.410156 C 62.550781 55.410156 61.46875 54.332031 61.46875 53 L 61.46875 2.441406 C 61.46875 1.113281 62.550781 0.03125 63.878906 0.03125 C 65.210938 0.03125 66.289062 1.113281 66.289062 2.441406 L 66.289062 53 C 66.289062 54.332031 65.210938 55.410156 63.878906 55.410156 Z M 63.878906 55.410156 " clip-rule="nonzero"/></clipPath><clipPath id="f319a4c43f"><path d="M 0.46875 0.03125 L 5.308594 0.03125 L 5.308594 55.410156 L 0.46875 55.410156 Z M 0.46875 0.03125 " clip-rule="nonzero"/></clipPath><clipPath id="6547804a23"><path d="M 2.878906 55.410156 C 1.550781 55.410156 0.46875 54.332031 0.46875 53 L 0.46875 2.441406 C 0.46875 1.113281 1.550781 0.03125 2.878906 0.03125 C 4.210938 0.03125 5.289062 1.113281 5.289062 2.441406 L 5.289062 53 C 5.289062 54.332031 4.210938 55.410156 2.878906 55.410156 Z M 2.878906 55.410156 " clip-rule="nonzero"/></clipPath><clipPath id="8079f63ac9"><rect x="0" width="6" y="0" height="56"/></clipPath><clipPath id="0a2752163a"><path d="M 169.21875 15.726562 L 174.730469 15.726562 L 174.730469 55.464844 L 169.21875 55.464844 Z M 169.21875 15.726562 " clip-rule="nonzero"/></clipPath><clipPath id="10e0c6e248"><path d="M 171.964844 55.464844 C 170.449219 55.464844 169.21875 54.234375 169.21875 52.71875 L 169.21875 18.472656 C 169.21875 16.957031 170.449219 15.726562 171.964844 15.726562 C 173.480469 15.726562 174.707031 16.957031 174.707031 18.472656 L 174.707031 52.71875 C 174.707031 54.234375 173.480469 55.464844 171.964844 55.464844 Z M 171.964844 55.464844 " clip-rule="nonzero"/></clipPath><clipPath id="29a5308760"><path d="M 0.21875 0.726562 L 5.730469 0.726562 L 5.730469 40.464844 L 0.21875 40.464844 Z M 0.21875 0.726562 " clip-rule="nonzero"/></clipPath><clipPath id="05f88e7454"><path d="M 2.964844 40.464844 C 1.449219 40.464844 0.21875 39.234375 0.21875 37.71875 L 0.21875 3.472656 C 0.21875 1.957031 1.449219 0.726562 2.964844 0.726562 C 4.480469 0.726562 5.707031 1.957031 5.707031 3.472656 L 5.707031 37.71875 C 5.707031 39.234375 4.480469 40.464844 2.964844 40.464844 Z M 2.964844 40.464844 " clip-rule="nonzero"/></clipPath><clipPath id="8d9ecf7c21"><rect x="0" width="6" y="0" height="41"/></clipPath><clipPath id="0cd484c2bd"><path d="M 182.65625 14.355469 L 225.359375 14.355469 L 225.359375 56.96875 L 182.65625 56.96875 Z M 182.65625 14.355469 " clip-rule="nonzero"/></clipPath><clipPath id="6a8a950caa"><path d="M 153.761719 47.730469 L 162 47.730469 L 162 55.972656 L 153.761719 55.972656 Z M 153.761719 47.730469 " clip-rule="nonzero"/></clipPath><clipPath id="8b58943f4b"><path d="M 74.898438 14.363281 L 110 14.363281 L 110 56.316406 L 74.898438 56.316406 Z M 74.898438 14.363281 " clip-rule="nonzero"/></clipPath><clipPath id="3bdd0ac9fe"><path d="M 116 15.609375 L 146.152344 15.609375 L 146.152344 55.554688 L 116 55.554688 Z M 116 15.609375 " clip-rule="nonzero"/></clipPath><clipPath id="fdeaba85b4"><path d="M 121.714844 16.90625 L 131.347656 32.984375 L 141.554688 16.855469 C 142 16.152344 142.773438 15.726562 143.605469 15.726562 C 145.554688 15.726562 146.707031 17.910156 145.609375 19.519531 L 134.601562 35.660156 L 144.953125 51.558594 C 146.050781 53.238281 144.84375 55.464844 142.835938 55.464844 C 141.976562 55.464844 141.175781 55.027344 140.710938 54.300781 L 131.230469 39.492188 L 121.070312 54.671875 C 120.738281 55.167969 120.183594 55.464844 119.589844 55.464844 L 117.832031 55.464844 C 116.386719 55.464844 115.542969 53.832031 116.378906 52.652344 L 128.441406 35.660156 L 117.613281 19.507812 C 116.535156 17.894531 117.691406 15.726562 119.632812 15.726562 C 120.484375 15.726562 121.273438 16.175781 121.714844 16.90625 Z M 121.714844 16.90625 " clip-rule="nonzero"/></clipPath><clipPath id="c36e25927c"><path d="M 0.03125 0.613281 L 30.152344 0.613281 L 30.152344 40.554688 L 0.03125 40.554688 Z M 0.03125 0.613281 " clip-rule="nonzero"/></clipPath><clipPath id="d3621a198a"><path d="M 5.714844 1.90625 L 15.347656 17.984375 L 25.554688 1.855469 C 26 1.152344 26.773438 0.726562 27.605469 0.726562 C 29.554688 0.726562 30.707031 2.910156 29.609375 4.519531 L 18.601562 20.660156 L 28.953125 36.558594 C 30.050781 38.238281 28.84375 40.464844 26.835938 40.464844 C 25.976562 40.464844 25.175781 40.027344 24.710938 39.300781 L 15.230469 24.492188 L 5.070312 39.671875 C 4.738281 40.167969 4.183594 40.464844 3.589844 40.464844 L 1.832031 40.464844 C 0.386719 40.464844 -0.457031 38.832031 0.378906 37.652344 L 12.441406 20.660156 L 1.613281 4.507812 C 0.535156 2.894531 1.691406 0.726562 3.632812 0.726562 C 4.484375 0.726562 5.273438 1.175781 5.714844 1.90625 Z M 5.714844 1.90625 " clip-rule="nonzero"/></clipPath><clipPath id="28f72a3d3e"><rect x="0" width="31" y="0" height="41"/></clipPath><clipPath id="fe0935e5c3"><path d="M 0 15.816406 L 17.214844 15.816406 L 17.214844 55.488281 L 0 55.488281 Z M 0 15.816406 " clip-rule="nonzero"/></clipPath><clipPath id="12c5299b32"><path d="M 4.832031 20.929688 L 4.832031 17.796875 C 4.832031 16.742188 3.972656 15.882812 2.914062 15.882812 L 1.914062 15.882812 C 0.855469 15.882812 0 16.742188 0 17.796875 L 0 53.035156 C 0 54.363281 1.078125 55.4375 2.40625 55.4375 L 2.425781 55.4375 C 3.753906 55.4375 4.832031 54.363281 4.832031 53.035156 L 4.832031 31.300781 C 6.660156 22.332031 12.601562 20.496094 15.539062 20.144531 C 16.5 20.027344 17.214844 19.210938 17.214844 18.246094 L 17.214844 17.910156 C 17.214844 16.765625 16.214844 15.875 15.078125 16.003906 C 9.480469 16.648438 5.953125 19.632812 4.832031 20.929688 Z M 4.832031 20.929688 " clip-rule="nonzero"/></clipPath><clipPath id="e97cfb95a3"><path d="M 0 0.855469 L 17.214844 0.855469 L 17.214844 40.488281 L 0 40.488281 Z M 0 0.855469 " clip-rule="nonzero"/></clipPath><clipPath id="d6cf791252"><path d="M 4.832031 5.929688 L 4.832031 2.796875 C 4.832031 1.742188 3.972656 0.882812 2.914062 0.882812 L 1.914062 0.882812 C 0.855469 0.882812 0 1.742188 0 2.796875 L 0 38.035156 C 0 39.363281 1.078125 40.4375 2.40625 40.4375 L 2.425781 40.4375 C 3.753906 40.4375 4.832031 39.363281 4.832031 38.035156 L 4.832031 16.300781 C 6.660156 7.332031 12.601562 5.496094 15.539062 5.144531 C 16.5 5.027344 17.214844 4.210938 17.214844 3.246094 L 17.214844 2.910156 C 17.214844 1.765625 16.214844 0.875 15.078125 1.003906 C 9.480469 1.648438 5.953125 4.632812 4.832031 5.929688 Z M 4.832031 5.929688 " clip-rule="nonzero"/></clipPath><clipPath id="9690170ad7"><rect x="0" width="18" y="0" height="41"/></clipPath></defs><g clip-path="url(#c1419aa131)"><g clip-path="url(#2b50344936)"><g transform="matrix(1, 0, 0, 1, 26, -0.000000000000003553)"><g clip-path="url(#1e570e47b0)"><g clip-path="url(#a53b491c76)"><g clip-path="url(#da4836ad82)"><path fill="#ffffff" d="M 0.460938 0.03125 L 28.148438 0.03125 L 28.148438 55.410156 L 0.460938 55.410156 Z M 0.460938 0.03125 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g><g clip-path="url(#27f0e1b099)"><g clip-path="url(#882523393a)"><g transform="matrix(1, 0, 0, 1, 61, -0.000000000000003553)"><g clip-path="url(#8079f63ac9)"><g clip-path="url(#f319a4c43f)"><g clip-path="url(#6547804a23)"><path fill="#ffffff" d="M 0.46875 0.03125 L 5.289062 0.03125 L 5.289062 55.410156 L 0.46875 55.410156 Z M 0.46875 0.03125 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g><g clip-path="url(#0a2752163a)"><g clip-path="url(#10e0c6e248)"><g transform="matrix(1, 0, 0, 1, 169, 15)"><g clip-path="url(#8d9ecf7c21)"><g clip-path="url(#29a5308760)"><g clip-path="url(#05f88e7454)"><path fill="#0fd3c7" d="M 0.21875 0.726562 L 5.707031 0.726562 L 5.707031 40.464844 L 0.21875 40.464844 Z M 0.21875 0.726562 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g><g clip-path="url(#0cd484c2bd)"><path fill="#0fd3c7" d="M 204.828125 51.902344 C 195.191406 52.390625 187.277344 44.472656 187.765625 34.835938 C 188.183594 26.585938 194.886719 19.882812 203.140625 19.464844 C 212.773438 18.976562 220.691406 26.890625 220.203125 36.527344 C 219.785156 44.777344 213.082031 51.484375 204.828125 51.902344 M 204.683594 14.367188 C 192.351562 13.972656 182.273438 24.050781 182.667969 36.382812 C 183.023438 47.546875 192.117188 56.644531 203.285156 57 C 215.617188 57.394531 225.695312 47.316406 225.300781 34.984375 C 224.945312 23.816406 215.851562 14.722656 204.683594 14.367188 " fill-opacity="1" fill-rule="nonzero"/></g><g clip-path="url(#6a8a950caa)"><path fill="#0fd3c7" d="M 161.933594 51.816406 C 161.933594 54.074219 160.105469 55.902344 157.847656 55.902344 C 155.59375 55.902344 153.761719 54.074219 153.761719 51.816406 C 153.761719 49.558594 155.59375 47.730469 157.847656 47.730469 C 160.105469 47.730469 161.933594 49.558594 161.933594 51.816406 " fill-opacity="1" fill-rule="nonzero"/></g><g clip-path="url(#8b58943f4b)"><path fill="#ffffff" d="M 94.316406 18.671875 C 105.410156 19.449219 104.914062 31.707031 104.914062 31.707031 L 80.738281 31.707031 C 80.386719 31.011719 83.21875 17.894531 94.316406 18.671875 M 109.785156 35.675781 C 111.339844 21.777344 103.5 14.363281 94.945312 14.363281 C 85.300781 14.363281 75.472656 20.597656 74.925781 34.503906 C 74.378906 48.402344 82.660156 55.808594 91.851562 56.257812 C 98.933594 56.605469 104.339844 53.835938 106.449219 52.542969 C 107.046875 52.179688 107.40625 51.535156 107.398438 50.839844 C 107.394531 50.820312 107.394531 50.800781 107.394531 50.777344 C 107.375 49.265625 105.699219 48.328125 104.394531 49.117188 C 101.757812 50.722656 97.480469 52.40625 91.941406 51.472656 C 78.507812 49.210938 80.480469 35.324219 80.480469 35.324219 Z M 109.785156 35.675781 " fill-opacity="1" fill-rule="nonzero"/></g><g clip-path="url(#3bdd0ac9fe)"><g clip-path="url(#fdeaba85b4)"><g transform="matrix(1, 0, 0, 1, 116, 15)"><g clip-path="url(#28f72a3d3e)"><g clip-path="url(#c36e25927c)"><g clip-path="url(#d3621a198a)"><path fill="#ffffff" d="M 0.046875 0.726562 L 30.035156 0.726562 L 30.035156 40.4375 L 0.046875 40.4375 Z M 0.046875 0.726562 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g><g clip-path="url(#fe0935e5c3)"><g clip-path="url(#12c5299b32)"><g transform="matrix(1, 0, 0, 1, 0, 15)"><g clip-path="url(#9690170ad7)"><g clip-path="url(#e97cfb95a3)"><g clip-path="url(#d6cf791252)"><path fill="#ffffff" d="M 0 0.882812 L 17.214844 0.882812 L 17.214844 40.421875 L 0 40.421875 Z M 0 0.882812 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g></svg>`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n = (x, dec = 1) => x == null ? '—' : Number(x).toLocaleString('es-CL', {maximumFractionDigits: dec});
+const f = iso => { if (!iso) return '—'; const [a, m, d] = iso.slice(0, 10).split('-'); return `${+d}-${m}`; };
+const pl = (x, uno, varios) => `${n(x)} ${x === 1 ? uno : varios}`;
+
+const pelotaSVG = '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.2" fill="#acd400"/><path d="M2 4.5 q5 2.5 10 0 M2 9.5 q5 -2.5 10 0" stroke="#160846" stroke-width="1" fill="none"/></svg>';
+
+function arrancar() {
+let filtro = null;
+
+function cabecera() {
+  $('logo').innerHTML = LOGO;
+  const l = $('logo').querySelector('svg'); if (l) { l.classList.add('logo'); l.removeAttribute('width'); l.removeAttribute('height'); l.setAttribute('aria-label', 'rFlex.io'); }
+  const ab = D.solicitudes.filter(s => !['en-produccion', 'no-factible', 'ruteada-fuera'].includes(s.estado));
+  const camilo = (D.pelota.find(p => p.quien === 'Camilo') || {}).solicitudes || 0;
+  const plazo = ab.filter(s => s.plazo_cliente).length;
+  $('corte').textContent = `Corte del ${f(D.hoy)}-${D.hoy.slice(0, 4)}, leído de las notas del repositorio.`;
+  $('resumen').innerHTML =
+    `<span class="pill"><b>${ab.length}</b> ${ab.length === 1 ? 'solicitud abierta' : 'solicitudes abiertas'}</span>` +
+    `<span class="pill">${pelotaSVG}<b>${camilo}</b> con la pelota en Camilo</span>` +
+    `<span class="pill"><span class="dot" style="background:var(--naranjo)"></span><b>${plazo}</b> con plazo de cliente</span>` +
+    `<span class="pill"><b>${D.indicadores['4_pr_que_esperan'].cantidad}</b> PR esperan a un dev</span>`;
+  $('pie-fuente').textContent = `Generado el ${D.generado.replace('T', ' a las ')} · ${D.solicitudes.length} notas`;
+}
+
+function ficha(s) {
+  const pz = s.plazo_cliente
+    ? `<span class="pill plazo ${s.dias_habiles_al_plazo > 5 ? 'ok' : ''}">Plazo ${f(s.plazo_cliente)} · ${s.dias_habiles_al_plazo < 0 ? 'vencido' : pl(s.dias_habiles_al_plazo, 'día hábil', 'días hábiles')}</span>`
+    : '<span class="pill" style="color:var(--indigo-50)">Sin plazo</span>';
+  const pel = s.pelota.map(p => `<span class="pill" title="${esc(p.motivo)}">${pelotaSVG}${esc(p.quien)}</span>`).join('') || '<span class="pill">Sin pelota</span>';
+  const motivos = s.pelota.filter(p => p.motivo);
+  const prs = s.prs.length ? `<div class="prs">${s.prs.map(p =>
+      `<div><span>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.pr)}</a>` : esc(p.pr)}${p.sp ? ' · ' + esc(p.sp) : ''}</span><span class="num">${p.dias_habiles == null ? 'sin fecha' : 'espera ' + pl(p.dias_habiles, 'día hábil', 'días hábiles')}</span></div>`).join('')}</div>` : '';
+  const h = s.hitos, ev = [['Primera respuesta', h.primera_respuesta], ['Levantada a Isidora', h.levantada_a_isidora], ['Estimación', h.estimacion], ['Resultado publicado', h.resultado_publicado]];
+  const jira = s.item ? `<a href="https://rflexio.atlassian.net/browse/${esc(s.item)}" target="_blank" rel="noopener">Jira</a>` : '';
+  const i = s.intervenciones;
+  return `<article class="ficha card" data-pel="${esc(s.pelota.map(p => p.quien).join('|'))}">
+    <div class="cab"><div><span class="item">${esc(s.item || 'Sin ítem')}</span> <span class="cli">· ${esc(s.cliente || 'Sin cliente')}</span></div>${pz}</div>
+    <div class="tit">${esc(s.titulo)}</div>
+    <div class="pel">${pel}</div>
+    <div class="meta"><span>Recibida hace <b>${pl(s.dias_desde_recibida, 'día', 'días')}</b></span><span>Sin novedad hace <b>${pl(s.dias_sin_novedad, 'día', 'días')}</b></span><span>Próxima revisión <b>${f(s.proxima_revision)}</b></span></div>
+    ${s.estimacion ? `<div class="meta"><span>Estimación: <b>${esc(s.estimacion.length > 110 ? s.estimacion.slice(0, 110) + '…' : s.estimacion)}</b></span></div>` : ''}
+    ${s.dev_handoff ? `<div class="meta"><span>Dev: <b>${esc(s.dev_handoff)}</b></span></div>` : ''}
+    ${prs}
+    <details><summary>Detalle y origen de las fechas</summary><ul>
+      ${motivos.map(p => `<li><b>${esc(p.quien)}:</b> ${esc(p.motivo)}</li>`).join('')}
+      ${ev.map(([t, x]) => `<li><b>${t}:</b> ${x.fecha ? f(x.fecha) + (x.dias != null ? ` (día ${x.dias})` : '') + ' — ' + esc(x.evidencia) : 'sin dato en la nota'}</li>`).join('')}
+      <li><b>Camilo:</b> ${pl(i.directas, 'intervención directa', 'intervenciones directas')}, ${n(i.con_ok)} con su OK y ${pl(i.avisos_de_kamaji, 'aviso', 'avisos')} de Kamaji, en ${n(i.lineas)} líneas de Historia.</li>
+    </ul></details>
+    <div class="links">${s.hilo_original ? `<a href="${esc(s.hilo_original)}" target="_blank" rel="noopener">Hilo de origen</a>` : ''}${s.hilo_isidora ? `<a href="${esc(s.hilo_isidora)}" target="_blank" rel="noopener">Hilo de Isidora</a>` : ''}${jira}</div>
+  </article>`;
+}
+
+const salasAbiertas = new Set(), fichasAbiertas = new Set();
+function salas() {
+  $('tira').innerHTML = D.salas.map(s => `<a class="pill ${s.cantidad ? 'on' : 'vacia'} ${s.tipo === 'lateral' ? 'lat' : ''}" ${s.cantidad ? `href="#${s.estado}" data-e="${s.estado}"` : ''}>${esc(s.nombre)} <b>${s.cantidad}</b></a>`).join('');
+  $('tira').querySelectorAll('a[data-e]').forEach(a => a.onclick = () => { salasAbiertas.add(a.dataset.e); salas(); });
+  $('filtro').innerHTML = '<span class="l">La pelota la tiene:</span>' +
+    `<button class="pill ${filtro ? '' : 'act'}" data-q="">Todas</button>` +
+    D.pelota.map(p => `<button class="pill ${filtro === p.quien ? 'act' : ''}" data-q="${esc(p.quien)}">${esc(p.quien)} · ${p.solicitudes}</button>`).join('') +
+    '<span class="l" style="margin-left:10px">Salas:</span><button class="pill" data-t="1">Abrir todas</button><button class="pill" data-t="0">Cerrar todas</button>';
+  $('filtro').querySelectorAll('button[data-q]').forEach(b => b.onclick = () => { filtro = b.dataset.q || null; salas(); pintaPanel(); });
+  $('filtro').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { salasAbiertas.clear(); fichasAbiertas.clear(); if (b.dataset.t === '1') D.salas.forEach(s => salasAbiertas.add(s.estado)); salas(); });
+  const html = D.salas.filter(s => s.cantidad).map(sala => {
+    const lista = D.solicitudes.filter(s => s.estado === sala.estado && (!filtro || s.pelota.some(p => p.quien === filtro)))
+      .sort((a, b) => (a.plazo_cliente ? 0 : 1) - (b.plazo_cliente ? 0 : 1) || b.dias_desde_recibida - a.dias_desde_recibida);
+    if (!lista.length) return '';
+    return `<details class="desp sala ${sala.tipo === 'lateral' ? 'lat' : ''}" id="${sala.estado}" data-sala="${sala.estado}" ${salasAbiertas.has(sala.estado) ? 'open' : ''}><summary><span class="k"><span class="n">${lista.length}</span> <b>${esc(sala.nombre)}</b><span class="ti">${esc(lista.map(s => s.item || s.cliente || 'Sin ítem').join(' · '))}</span></span><span></span><span class="der">La avanza<br><b>${esc(sala.avanza)}</b></span></summary><div class="cuerpo">${lista.map(s =>
+      `<details class="desp fila" data-ficha="${esc(s.nota)}" ${fichasAbiertas.has(s.nota) ? 'open' : ''}><summary><span class="k"><b>${esc(s.item || 'Sin ítem')}</b> · ${esc(s.cliente || 'Sin cliente')}<span class="ti">${esc(s.titulo)}</span></span>${s.plazo_cliente ? `<span class="pill plazo">Plazo ${f(s.plazo_cliente)}</span>` : '<span></span>'}<span class="der">Espera a<br><b>${esc(s.pelota.map(p => p.quien).join(', ') || 'nadie')}</b></span></summary><div class="cuerpo">${ficha(s)}</div></details>`).join('')}</div></details>`;
+  }).join('');
+  $('salas').innerHTML = html || '<p class="nada">Ninguna solicitud con ese filtro.</p>';
+  $('salas').querySelectorAll('details[data-sala]').forEach(d => d.addEventListener('toggle', () => d.open ? salasAbiertas.add(d.dataset.sala) : salasAbiertas.delete(d.dataset.sala)));
+  $('salas').querySelectorAll('details[data-ficha]').forEach(d => d.addEventListener('toggle', () => d.open ? fichasAbiertas.add(d.dataset.ficha) : fichasAbiertas.delete(d.dataset.ficha)));
+}
+
+const abreSala = e => { salasAbiertas.add(e); salas(); const d = document.getElementById(e); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+function indicadores() {
+  const I = D.indicadores, a = I['1_primera_respuesta'], b = I['2_factibilidad_y_estimacion'], c = I['3_preguntas_pendientes'], d = I['4_pr_que_esperan'], e = I['5_intervenciones_de_camilo'], g = I['6_spikes_sin_partir'];
+  const k = (cls, et, v, u, det, lb) => `<div class="kpi card ${cls}"><div class="et">${et}</div><div class="v num">${v}<small>${u}</small></div><div class="d">${det}</div><div class="lb">${lb}</div></div>`;
+  $('kpis').innerHTML =
+    k('', '1 · Primera respuesta en el hilo de origen', n(a.mediana), 'días, mediana', `${a.con_dato} de ${D.solicitudes.length} notas con dato. La más lenta, ${n(a.maximo)} días.`, 'Sin línea base: Jira no guarda esta fecha.') +
+    k('', '2 · Factibilidad y estimación', n(b.mediana_desde_levantada_a_isidora), 'día, mediana', `Desde que se levanta a Isidora. ${n(b.mediana_desde_recibida)} días desde que llega la solicitud. ${b.con_estimacion} de ${b.solicitudes} con estimación, ${b.publicadas} publicadas en su hilo.`, `Línea base: <b>${n(b.linea_base.valor)} días</b> entre crear y cerrar la spike en Jira.`) +
+    k('n', '3 · Preguntas pendientes', n(c.abiertas), 'abiertas', `La más antigua lleva ${pl(c.mas_antigua, 'día hábil', 'días hábiles')}; mediana de las abiertas, ${n(c.mediana_abiertas)}. Las respondidas tardaron ${n(c.mediana_respondidas)} (mediana de ${c.respondidas_con_fecha} con fecha).`, 'Sin línea base. Detalle por responsable abajo.') +
+    k('m', '4 · PR que esperan a un dev', n(d.cantidad), 'PR', `Edad mediana ${pl(d.mediana, 'día hábil', 'días hábiles')}; el más antiguo, ${n(d.maxima)}.`, 'Sin línea base: antes de Kamaji no se entregaban PR desde la investigación.') +
+    k('m', '5 · Intervenciones de Camilo por solicitud', n(e.mediana_directas), 'directas, mediana', `${n(e.mediana_con_su_ok)} más con su OK por solicitud. En total: ${n(e.total_directas)} directas, ${n(e.total_con_su_ok)} con su OK y ${n(e.total_avisos_de_kamaji)} avisos de Kamaji.`, `Sin línea base. ${n(e.total_lineas_del_equipo_solas)} líneas de Historia las escribió el equipo sin Camilo.`) +
+    (g ? k('l', '6 · Spikes de PBP sin partir', n(g.sin_partir), 'spikes', `Edad mediana ${n(g.edad_mediana)} días; la más antigua, ${n(g.edad_maxima)}. Foto de Jira del ${f(g.foto_tomada)}.`, `Línea base del ${f(g.linea_base.medida)}: <b>${g.linea_base.sin_partir} spikes</b>, con <b>${g.linea_base.edad_mediana} días</b>.`) : '');
+  const nomSala = e => (D.salas.find(x => x.estado === e) || {}).nombre || e;
+  const enlaces = s => `<div class="links">${s.hilo_original ? `<a href="${esc(s.hilo_original)}" target="_blank" rel="noopener">Hilo de origen</a>` : ''}${s.hilo_isidora ? `<a href="${esc(s.hilo_isidora)}" target="_blank" rel="noopener">Hilo de Isidora</a>` : ''}${s.item ? `<a href="https://rflexio.atlassian.net/browse/${esc(s.item)}" target="_blank" rel="noopener">Jira</a>` : ''}</div>`;
+  const edad = s => Math.max(-1, ...s.prs.map(p => p.dias_habiles ?? -1));
+  const padres = D.solicitudes.filter(s => s.prs.length || ['en-desarrollo', 'pr-listo', 'con-dev'].includes(s.estado))
+    .sort((x, y) => (y.estado === 'pr-listo') - (x.estado === 'pr-listo') || edad(y) - edad(x));
+  $('t-pr').innerHTML = padres.map(s => {
+    const conPR = new Set(s.prs.map(p => p.tarea).filter(Boolean)), sin = s.historias.filter(k => !conPR.has(k)), mx = edad(s);
+    return `<details class="desp"><summary><span class="k"><b>${esc(s.item || 'Sin ítem')}</b> · ${esc(s.cliente || 'Sin cliente')}<span class="ti">${esc(s.titulo)}</span></span><span class="pill ${s.estado === 'pr-listo' ? 'lista' : ''}">${esc(nomSala(s.estado))}</span><span class="der"><b>${s.prs.length} PR</b>${s.historias.length ? `<br>${conPR.size} de ${s.historias.length} tareas` : ''}${mx >= 0 ? `<br>hasta ${pl(mx, 'día hábil', 'días hábiles')}` : ''}</span></summary><div class="cuerpo">
+      ${s.prs.map(p => `<div class="hija"><span>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.pr)}</a>` : esc(p.pr)}${p.sp ? ' · ' + esc(p.sp) + (p.sp_inferida ? ' (según la Historia)' : '') : ' · SP sin identificar'}${p.tarea ? ` · <a href="https://rflexio.atlassian.net/browse/${esc(p.tarea)}" target="_blank" rel="noopener">${esc(p.tarea)}</a>` : ''}</span><span class="num s">desde el ${f(p.desde)} · ${p.dias_habiles == null ? 'sin fecha' : pl(p.dias_habiles, 'día hábil', 'días hábiles')}</span></div>`).join('') || '<p>Sin PR todavía.</p>'}
+      ${sin.length ? `<p>Tareas sin PR anotado: ${sin.map(esc).join(', ')}.</p>` : ''}${s.sp_desarrollo.length ? `<p>SP de desarrollo: ${s.sp_desarrollo.map(esc).join(', ')}.</p>` : ''}
+      <p>Dev: ${esc(s.dev_handoff || 'sin asignar')}. Espera a ${esc(s.pelota.map(p => p.quien).join(', ') || 'nadie')}.</p>${enlaces(s)}</div></details>`; }).join('');
+  $('t-preg').innerHTML = c.por_responsable.filter(r => r.abiertas).map(r => {
+    const qs = []; D.solicitudes.forEach(s => s.preguntas.forEach(q => { if (q.abierta && q.responsable === r.responsable) qs.push({ s, q }); }));
+    qs.sort((x, y) => (y.q.dias_habiles ?? 0) - (x.q.dias_habiles ?? 0));
+    return `<details class="desp"><summary><span class="k"><b>${esc(r.responsable)}</b><span class="ti">${esc(r.en.join(', '))}</span></span><span class="pill">${pl(r.abiertas, 'abierta', 'abiertas')}</span><span class="der"><b>${pl(r.mas_antigua_dias_habiles, 'día hábil', 'días hábiles')}</b><br>la más antigua${r.respondidas ? `<br>${pl(r.respondidas, 'respondida', 'respondidas')}` : ''}</span></summary><div class="cuerpo">
+      ${qs.map(({ s, q }) => `<div class="preg"><b>${esc(s.item || 'Sin ítem')} · ${esc(s.cliente || 'Sin cliente')}</b> · pregunta ${esc(q.num)} · ${pl(q.dias_habiles, 'día hábil', 'días hábiles')} · ${q.recordatorio ? 'recordada el ' + f(q.recordatorio) : 'sin recordatorio'}${q.responsable_detalle !== q.responsable ? `<br><span style="color:var(--texto-2)">${esc(q.responsable_detalle)}</span>` : ''}<div class="tx">${esc(q.texto)}</div><div class="links">${q.hilo ? `<a href="${esc(q.hilo)}" target="_blank" rel="noopener">Ir a la pregunta</a>` : ''}</div>${enlaces(s)}</div>`).join('')}</div></details>`; }).join('') || '<p class="nota">No hay preguntas abiertas.</p>';
+  $('avisos').innerHTML = !D.avisos ? '' : `<details><summary>${D.avisos.length} avisos sobre las notas, para la sesión principal</summary><ul>${D.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+}
+
+cabecera(); salas(); indicadores();
+/* ---------- La sala de calderas, isométrica 2:1 en pixel art (personajes propios) ---------- */
+let sel = null, busca = '', pintaPanel = () => {}, enfocaSol = () => {};
+const plano = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitante, s.sp_investigacion, ...s.aliases, ...s.historias, ...(s.sp_desarrollo || []), ...s.pelota.map(p => p.quien)].join(' ')).includes(q);
+(function () {
+  const cv = $('sala'), ctx = cv.getContext('2d'), W = 640, H = 400;
+  cv.width = W; cv.height = H; ctx.imageSmoothingEnabled = false;
+  const escena = $('escena'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const OX = 276, OY = 88, TW = 16, TH = 8, GX = 20, GY = 16;
+  const isoToScreen = (ix, iy, iz = 0) => ({ x: OX + (ix - iy) * TW, y: OY + (ix + iy) * TH - iz });
+  const screenToIso = (sx, sy, iz = 0) => { const a = (sx - OX) / TW, b = (sy + iz - OY) / TH; return { ix: (a + b) / 2, iy: (b - a) / 2 }; };
+  const iso = isoToScreen;
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+  const disc = (cx, cy, r, c) => { cx = Math.round(cx); cy = Math.round(cy); for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); R(cx - w, cy + y, 2 * w + 1, 1, c); } };
+  const poli = (p, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(Math.round(p[0].x), Math.round(p[0].y)); for (let i = 1; i < p.length; i++) ctx.lineTo(Math.round(p[i].x), Math.round(p[i].y)); ctx.closePath(); ctx.fill(); };
+  const losa = (ix, iy, w, d, z, c) => poli([iso(ix, iy, z), iso(ix + w, iy, z), iso(ix + w, iy + d, z), iso(ix, iy + d, z)], c);
+  const caja = (ix, iy, w, d, h, z, ct, ci, cd) => {
+    poli([iso(ix, iy + d, z + h), iso(ix + w, iy + d, z + h), iso(ix + w, iy + d, z), iso(ix, iy + d, z)], ci);
+    poli([iso(ix + w, iy, z + h), iso(ix + w, iy + d, z + h), iso(ix + w, iy + d, z), iso(ix + w, iy, z)], cd);
+    losa(ix, iy, w, d, z + h, ct);
+  };
+  const FLUJO = ['nueva', 'ruteada', 'spike-levantada', 'en-isidora', 'preguntas-pendientes', 'investigacion-cerrada', 'en-desarrollo', 'pr-listo', 'con-dev', 'en-produccion'];
+  const LAT = ['requiere-decision-po', 'no-factible', 'ruteada-fuera'];
+  const rooms = {};
+  FLUJO.forEach((e, i) => { const k = i < 5 ? i : 9 - i; rooms[e] = { ix: 0.6 + 3.9 * k, iy: i < 5 ? 8.3 : 13.2, w: 3.1, d: 2.6, z: 0 }; });
+  LAT.forEach((e, i) => { rooms[e] = { ix: 15.7, iy: 0.9 + 2.05 * i, w: 3.8, d: 1.7, z: 8, lat: true }; });
+  const sala = {}; D.salas.forEach(s => sala[s.estado] = s);
+  const COL = ['#ff9ec7', '#9be37a', '#ffd166', '#7cc6ff', '#f08a4b', '#4fd1c5', '#e7e070', '#c9a0ff', '#ff6a55', '#8fe3b0', '#ffb3a0', '#a0c4ff'];
+  const reqs = D.solicitudes.map((s, i) => ({ s, col: COL[i % COL.length] }));
+  const enSala = e => reqs.filter(r => r.s.estado === e);
+  const movidas = reqs.filter(q => q.s.movio && q.s.movio.de && q.s.movio.de !== q.s.estado);
+  const repiteViajes = () => movidas.forEach((q, i) => { q.viaje = { de: q.s.movio.de, t: -.4 - i * .5 }; });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) repiteViajes();
+  const I = D.indicadores, abiertas = I._abiertas, conPlazo = D.solicitudes.filter(s => s.plazo_cliente);
+  const AG = [
+    { id: 'acarreador', n: 'Acarreador', c: '#be99d3', casa: 'nueva', dx: -1.2, d: 'Baja el adjunto de cada post y registra la entrada.' },
+    { id: 'enrutador', n: 'Enrutador', c: '#00d2c6', casa: 'nueva', d: 'Lee la solicitud, hace el barrido de duplicados y decide el destino.' },
+    { id: 'evidencia', n: 'Evidencia', c: '#cce0d9', casa: 'ruteada', dx: -1.2, d: 'Cuenta tickets y clientes afectados antes de redactar.' },
+    { id: 'redactor', n: 'Redactor', c: '#9e66bd', casa: 'ruteada', d: 'Levanta la spike y redacta las tareas que salen de la investigación.' },
+    { id: 'emisario', n: 'Emisario', c: '#ff8031', casa: 'preguntas-pendientes', ruta: ['preguntas-pendientes', 'en-isidora', { ix: 10.65, iy: 6.0, z: 0, pasa: true }, { ix: 10.65, iy: 5.05, z: 5, pasa: true }, { ix: 10.65, iy: 4.4, z: 10, pasa: true }, { ix: 12.5, iy: 4.3, z: 10, dice: 'Novedades para Kamaji' }, { ix: 10.65, iy: 4.4, z: 10, pasa: true }, { ix: 10.65, iy: 5.05, z: 5, pasa: true }, { ix: 10.65, iy: 6.0, z: 0, pasa: true }], d: 'Lleva las preguntas de Isidora al hilo de origen y devuelve las respuestas.',
+      dice: { 'preguntas-pendientes': `${I['3_preguntas_pendientes'].abiertas} preguntas abiertas`, 'en-isidora': 'Respuestas para Isidora' } },
+    { id: 'enlazador', n: 'Enlazador', c: '#acd400', casa: 'en-desarrollo', ruta: ['en-desarrollo', 'pr-listo'], d: 'Relaciona en Jira cada SP de Isidora con su ítem.',
+      dice: { 'en-desarrollo': 'Cada SP con su ítem', 'pr-listo': `${I['4_pr_que_esperan'].cantidad} PR esperan a un dev` } },
+    { id: 'vocero', n: 'Vocero', c: '#40ddd4', casa: 'en-produccion', d: 'Responde «¿en qué va?» y avisa la llegada a producción.' }
+  ];
+  const punto = (e, dx = 0) => ({ ix: rooms[e].ix + rooms[e].w - 0.45 + dx, iy: rooms[e].iy + 0.6 });
+  AG.forEach(a => {
+    const p = punto(a.casa, a.dx || 0); a.ix = p.ix; a.iy = p.iy; a.x = 0; a.y = 0; a.z = 0; a.i = 0; a.espera = 1 + Math.random() * 2; a.estado = 'quieta'; a.bur = '';
+    a.activa = (a.ruta || [a.casa]).some(e => typeof e === 'string' && enSala(e).length);
+  });
+  const frases = [`${abiertas} solicitudes en la caldera`, `${(D.pelota.find(p => p.quien === 'Camilo') || {}).solicitudes || 0} esperan a Camilo`]
+    .concat(conPlazo.map(s => `${s.cliente}: plazo ${f(s.plazo_cliente)}`)).concat(movidas.length ? [`${movidas.length} ${movidas.length === 1 ? 'cambió' : 'cambiaron'} de sala`] : []);
+  let hits = [], pausa = false, T = 0, ultimo = performance.now();
+  const puffs = [], CAL = iso(3.3, 3.9), KAM = iso(10.4, 2.4, 10);
+  const TABLON = ['#a8623a', '#9c5932', '#b06a40', '#96552f'];
+
+  function suelo(t) {
+    R(0, 0, W, H, '#140e0c');
+    /* muros del fondo: ladrillo a la izquierda, madera a la derecha */
+    poli([iso(0, 0, 64), iso(0, GY, 64), iso(0, GY), iso(0, 0)], '#3b2420');
+    for (let h = 8; h < 64; h += 8) poli([iso(0, 0, h + 1), iso(0, GY, h + 1), iso(0, GY, h), iso(0, 0, h)], '#2c1a17');
+    for (let j = 0; j < GY * 2; j++) { const h0 = (j % 2) * 8; for (let h = h0; h < 64; h += 16) { const p = iso(0, j / 2, h + 8); R(p.x, p.y, 1, 8, '#2c1a17'); } }
+    poli([iso(0, 0, 64), iso(GX, 0, 64), iso(GX, 0), iso(0, 0)], '#6e3f25');
+    for (let i = 1; i < GX; i++) { const p = iso(i, 0, 64); R(p.x, p.y, 1, 64, '#56301c'); }
+    poli([iso(0, 0, 64), iso(GX, 0, 64), iso(GX, 0, 58), iso(0, 0, 58)], '#8f5a34');
+    poli([iso(0, 0, 20), iso(GX, 0, 20), iso(GX, 0, 17), iso(0, 0, 17)], '#56301c');
+    /* tuberías de cobre por lo alto de los dos muros */
+    poli([iso(0, 0.2, 52), iso(0, GY, 52), iso(0, GY, 46), iso(0, 0.2, 46)], '#b0703c'); poli([iso(0, 0.2, 52), iso(0, GY, 52), iso(0, GY, 50), iso(0, 0.2, 50)], '#d99a5c');
+    poli([iso(0.2, 0, 50), iso(GX, 0, 50), iso(GX, 0, 45), iso(0.2, 0, 45)], '#b0703c'); poli([iso(0.2, 0, 50), iso(GX, 0, 50), iso(GX, 0, 48), iso(0.2, 0, 48)], '#d99a5c');
+    for (let i = 3; i < GX; i += 4) { const p = iso(i, 0, 51); R(p.x - 1, p.y, 3, 7, '#7a4526'); }
+    /* piso de tablones */
+    for (let j = 0; j < GY; j++) { losa(0, j, GX, 1, 0, TABLON[j % 4]); losa(0, j + 0.94, GX, 0.06, 0, '#6e3d22'); for (let i = (j * 3) % 5; i < GX; i += 5) losa(i, j, 0.07, 1, 0, '#6e3d22'); }
+    /* piso de ladrillo frente a la caldera */
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 8; j++) { losa(i, j, 1, 1, 0, (i + j) % 2 ? '#4d312a' : '#573830'); losa(i, j + 0.92, 1, 0.08, 0, '#38221d'); }
+    /* resplandor del horno */
+    const g = iso(5.4, 5.2), fl = reduce ? .22 : .2 + Math.sin(t * 7) * .04 + Math.sin(t * 13) * .02, gr = ctx.createRadialGradient(g.x, g.y, 4, g.x, g.y, 96);
+    gr.addColorStop(0, `rgba(255,170,70,${fl + .12})`); gr.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(g.x - 100, g.y - 60, 200, 120); ctx.restore();
+    /* tarima de Kamaji, con su escalón y tablero de manómetros en el muro */
+    caja(8, 0.4, 5.2, 4.3, 10, 0, '#b97a48', '#7d4727', '#613419');
+    for (let j = 1; j < 5; j++) losa(8, 0.4 + j * 0.86, 5.2, 0.05, 10, '#8a5530');
+    caja(9.7, 4.7, 1.9, 0.7, 5, 0, '#b97a48', '#7d4727', '#613419');
+    const tb = iso(10.6, 0, 46); R(tb.x - 34, tb.y, 68, 2, '#3a2a22'); reqs.forEach((q, k) => { if (k > 13) return; const a = tb.x - 32 + k * 5 - (k % 2); R(a + 1, tb.y + 2, 1, 2 + k % 3, '#e2b04c'); R(a, tb.y + 4 + k % 3, 4, 7, '#fff4ec'); R(a, tb.y + 4 + k % 3, 4, 2, q.col); });
+    /* tarima de esteras para las salidas laterales */
+    caja(15.3, 0.4, 4.7, 6.9, 8, 0, '#8d8b4a', '#7d4727', '#613419');
+    for (let j = 0; j < 4; j++) losa(15.3, 0.4 + j * 2.05, 4.7, 0.08, 8, '#6d6c36'); losa(17.6, 0.4, 0.08, 6.9, 8, '#6d6c36');
+    caja(14.5, 3, 0.8, 1.4, 4, 0, '#b97a48', '#7d4727', '#613419');
+    /* alfombra de cada sala */
+    Object.keys(rooms).forEach(e => {
+      const r = rooms[e], n = enSala(e).length, on = sel && sel.type === 'room' && sel.id === e;
+      losa(r.ix, r.iy, r.w, r.d, r.z, on ? '#ffffff' : n ? (r.lat ? '#ff8031' : '#e2b04c') : '#5e3a26');
+      losa(r.ix + .12, r.iy + .12, r.w - .24, r.d - .24, r.z, n ? (r.lat ? '#7a3324' : '#8c2f2a') : (r.lat ? '#77753c' : '#7a4a30'));
+      if (n) { losa(r.ix + .3, r.iy + .3, r.w - .6, .1, r.z, r.lat ? '#c96a3c' : '#c9584a'); losa(r.ix + .3, r.iy + r.d - .4, r.w - .6, .1, r.z, r.lat ? '#c96a3c' : '#c9584a'); }
+    });
+    /* camino del flujo, en incrustaciones de bronce */
+    for (let k = 0; k < 4; k++) [8.3, 13.2].forEach(y => { for (let q = 0; q < 2; q++) losa(0.6 + 3.9 * k + 3.25 + q * .3, y + 1.2, .16, .16, 0, '#e2b04c'); });
+    for (let q = 0; q < 4; q++) losa(16.2 + 1.5, 11.2 + q * .5, .16, .16, 0, '#e2b04c');
+    /* faroles en el muro de madera */
+    [5, 14.2].forEach(i => { const p = iso(i, 0, 40); R(p.x - 1, p.y - 6, 2, 6, '#3a2a22'); R(p.x - 4, p.y, 8, 9, '#ffd88a'); R(p.x - 4, p.y, 8, 2, '#7a4526'); R(p.x - 4, p.y + 8, 8, 1, '#7a4526');
+      const lg = ctx.createRadialGradient(p.x, p.y + 5, 2, p.x, p.y + 5, 34); lg.addColorStop(0, 'rgba(255,210,130,.28)'); lg.addColorStop(1, 'rgba(255,210,130,0)'); ctx.fillStyle = lg; ctx.fillRect(p.x - 34, p.y - 29, 68, 68); });
+  }
+  function caldera(t) {
+    const x = Math.round(CAL.x), y = Math.round(CAL.y), el = (cy, rx, ry, c, a0 = 0, a1 = 6.2832) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, cy, rx, ry, 0, a0, a1); ctx.fill(); };
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + 6, y + 4, 54, 25, 0, 0, 6.2832); ctx.fill();
+    R(x - 9, 0, 16, y - 96, '#8a4f2c'); R(x - 9, 0, 4, y - 96, '#6b3a22'); R(x + 1, 0, 3, y - 96, '#c98a52'); R(x - 11, y - 118, 20, 5, '#5a2f1a');
+    R(x + 22, y - 150, 8, 60, '#7d8384'); R(x + 22, y - 150, 2, 60, '#5d6465'); poli([{ x: x + 30, y: y - 150 }, { x: x + 70, y: y - 170 }, { x: x + 70, y: y - 163 }, { x: x + 30, y: y - 143 }], '#7d8384');
+    el(y, 46, 23, '#5a2f1a'); R(x - 46, y - 80, 92, 80, '#9a5a32'); R(x - 46, y - 80, 16, 80, '#6b3a22'); R(x - 30, y - 80, 10, 80, '#84492a'); R(x + 14, y - 80, 10, 80, '#bd7843'); R(x + 36, y - 80, 10, 80, '#7a4226');
+    el(y, 46, 23, '#9a5a32', 0, 3.1416); el(y - 80, 46, 23, '#b97a48'); el(y - 84, 34, 16, '#c98a52'); el(y - 88, 18, 8, '#d99a5c');
+    [-64, -40, -14].forEach(b => { ctx.strokeStyle = '#5a2f1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + b, 46, 23, 0, 0.1, 3.04); ctx.stroke(); for (let k = 0; k < 9; k++) { const a = .3 + k * .32; R(x + Math.cos(a) * 45, y + b + Math.sin(a) * 22 - 1, 2, 2, '#e2b04c'); } });
+    /* compuerta en arco con fuego */
+    const dx = x + 10, dy = y + 12; ctx.fillStyle = '#e2b04c'; ctx.beginPath(); ctx.arc(dx, dy - 8, 22, 3.1416, 0); ctx.fill(); R(dx - 22, dy - 8, 44, 12, '#e2b04c');
+    ctx.fillStyle = '#1c0d08'; ctx.beginPath(); ctx.arc(dx, dy - 8, 18, 3.1416, 0); ctx.fill(); R(dx - 18, dy - 8, 36, 10, '#1c0d08');
+    for (let i = 0; i < 9; i++) { const h = 5 + ((Math.sin(t * 9 + i * 1.3) * .5 + .5) * (i > 1 && i < 7 ? 16 : 8) | 0); R(dx - 18 + i * 4, dy + 2 - h, 4, h, ['#ff7a3d', '#ffb84d', '#ffe08a'][i % 3]); }
+    R(dx - 18, dy, 36, 2, '#ffe08a');
+    disc(x - 26, y - 50, 7, '#e2b04c'); disc(x - 26, y - 50, 6, '#fff4ec'); R(x - 26, y - 50, 1 + Math.round(Math.sin(t) * 3), 1, '#ff8031'); R(x - 26, y - 54, 1, 4, '#160846');
+    disc(x + 30, y - 56, 5, '#e2b04c'); disc(x + 30, y - 56, 4, '#fff4ec'); R(x + 30, y - 56, 1, 1 + Math.round(Math.abs(Math.sin(t * .7)) * 3), '#160846');
+    disc(x - 4, y - 104, 5, '#c2412b'); disc(x - 4, y - 104, 2, '#7a2418');
+    hits.push({ x: x - 48, y: y - 100, w: 96, h: 124, type: 'cal', id: 'cal' });
+  }
+  function carbon() { for (let k = 0; k < 16; k++) { const p = iso(0.6 + (k % 4) * .5 + ((k / 4 | 0) % 2) * .2, 6.3 + (k / 4 | 0) * .38); R(p.x - 3, p.y - 4 - (k % 3), 6, 5, '#171212'); R(p.x - 2, p.y - 4 - (k % 3), 2, 1, '#3a3030'); } }
+  function vapor(dt) {
+    if (reduce) return;
+    if (Math.random() < dt * 4) puffs.push({ x: CAL.x + 26 + (Math.random() * 6 - 3), y: CAL.y - 148, r: 2, a: .55 });
+    for (const p of puffs) { p.y -= dt * 8; p.x += Math.sin(p.y / 6) * .2; p.r += dt * 2; p.a -= dt * .2; }
+    while (puffs.length && puffs[0].a <= 0) puffs.shift();
+    for (const p of puffs) { ctx.fillStyle = `rgba(245,236,220,${Math.max(0, p.a)})`; for (let y = -p.r | 0; y <= p.r; y++) { const w = Math.sqrt(p.r * p.r - y * y) | 0; ctx.fillRect(Math.round(p.x - w), Math.round(p.y + y), 2 * w + 1, 1); } }
+  }
+  const persona = (x, y, polera, pelo) => { R(x - 4, y - 9, 9, 9, polera); disc(x, y - 13, 4, '#e2b48c'); R(x - 4, y - 18, 9, 3, pelo); R(x - 2, y - 13, 1, 1, '#2a1c16'); R(x + 2, y - 13, 1, 1, '#2a1c16'); };
+  function mueble(e, t) {
+    const r = rooms[e], z = r.z;
+    caja(r.ix + .25, r.iy + .15, 1.4, .62, 6, z, '#c08850', '#8a5a32', '#6b4526');
+    const q = iso(r.ix + .95, r.iy + .46, z + 6), x = Math.round(q.x), y = Math.round(q.y), brillo = Math.sin(t * 2) > 0;
+    switch (e) {
+      case 'nueva': R(x - 8, y - 6, 16, 5, '#7a4526'); R(x - 7, y - 9, 14, 4, '#fff4ec'); R(x - 5, y - 8, 8, 1, '#9687c6'); break;
+      case 'ruteada': R(x - 9, y - 9, 18, 9, '#d8ccaa'); R(x - 6, y - 5, 12, 1, '#4a3a2a'); R(x - 6, y - 7, 3, 3, '#00d2c6'); R(x, y - 4, 3, 3, '#ff8031'); R(x + 5, y - 8, 3, 3, '#7e33a7'); break;
+      case 'spike-levantada': R(x - 10, y - 20, 20, 16, '#6b4526'); R(x - 9, y - 19, 18, 14, '#e9e1cf'); for (let c = 0; c < 3; c++) for (let k = 0; k < 3 - c; k++) R(x - 8 + c * 6, y - 17 + k * 4, 5, 3, ['#ffd27a', '#9fd3ff', '#c6f0b4'][c]); R(x - 1, y - 4, 2, 4, '#6b4526'); break;
+      case 'en-isidora': case 'en-desarrollo': R(x - 10, y - 20, 20, 15, '#2a2240'); R(x - 9, y - 19, 18, 13, brillo ? '#8b72c9' : '#7a63b6'); R(x - 6, y - 16, 3, 2, '#efe6ff'); R(x + 3, y - 16, 3, 2, '#efe6ff'); R(x - 5, y - 11, 4 + (Math.floor(t * 4) % 3) * 3, 1, '#efe6ff'); R(x - 2, y - 5, 4, 5, '#2a2240'); break;
+      case 'preguntas-pendientes': R(x - 10, y - 20, 20, 16, '#6b4526'); R(x - 9, y - 19, 18, 14, '#fff4ec'); for (let i = 0; i < 3; i++) { const a = x - 7 + i * 6; R(a, y - 17, 3, 1, '#ff8031'); R(a + 2, y - 16, 1, 3, '#ff8031'); R(a + 1, y - 13, 1, 2, '#ff8031'); R(a + 1, y - 9, 1, 1, '#ff8031'); } R(x - 1, y - 4, 2, 4, '#6b4526'); break;
+      case 'investigacion-cerrada': R(x - 8, y - 10, 13, 10, '#fff4ec'); for (let i = 0; i < 3; i++) R(x - 6, y - 8 + i * 3, 8, 1, '#9687c6'); disc(x + 6, y - 3, 4, '#acd400'); R(x + 4, y - 3, 2, 2, '#160846'); R(x + 6, y - 2, 1, 1, '#160846'); R(x + 7, y - 5, 1, 3, '#160846'); break;
+      case 'pr-listo': { const nPR = Math.min(I['4_pr_que_esperan'].cantidad, 10); for (let i = 0; i < nPR; i++) { const a = x - 10 + (i % 5) * 4, b = y - 8 - Math.floor(i / 5) * 8; R(a, b, 3, 7, '#fff4ec'); R(a, b, 3, 2, '#00d2c6'); } break; }
+      case 'con-dev': R(x - 9, y - 14, 12, 10, '#141a1e'); R(x - 8, y - 13, 10, 8, '#40ddd4'); R(x - 4, y - 4, 2, 4, '#141a1e'); persona(x + 12, y + 6, '#5672b8', '#2a1c16'); break;
+      case 'en-produccion': R(x - 8, y - 22, 2, 22, '#c9933a'); R(x - 6, y - 22, 11, 7, '#acd400'); disc(x + 6, y - 5, 4, Math.floor(t * 2) % 2 ? '#acd400' : '#6f8a00'); break;
+      case 'requiere-decision-po': persona(x + 14, y + 4, '#7e33a7', '#2a1c16'); R(x - 5, y - 12, 9, 12, '#fff4ec'); R(x - 1, y - 10, 2, 5, '#ff8031'); R(x - 1, y - 4, 2, 2, '#ff8031'); break;
+      case 'no-factible': R(x - 8, y - 16, 16, 14, '#3a2a22'); for (let i = 0; i < 5; i++) { R(x - 5 + i * 2, y - 14 + i * 2, 2, 2, '#ff8031'); R(x + 3 - i * 2, y - 14 + i * 2, 2, 2, '#ff8031'); } R(x - 1, y - 3, 2, 3, '#3a2a22'); break;
+      case 'ruteada-fuera': R(x - 9, y - 14, 18, 10, '#3a2a22'); R(x - 6, y - 10, 9, 2, '#80e8e2'); R(x + 2, y - 12, 2, 6, '#80e8e2'); R(x + 4, y - 11, 2, 4, '#80e8e2'); R(x - 1, y - 4, 2, 4, '#3a2a22'); break;
+    }
+  }
+  function sobre(x, y, r, t) {
+    const calza = busca && coincide(r.s, busca), on = (sel && sel.type === 'req' && sel.id === r.s.nota) || calza, tenue = (filtro && !r.s.pelota.some(p => p.quien === filtro)) || (busca && !calza);
+    if (on && !reduce) y -= Math.floor(t * 4) % 2;
+    ctx.globalAlpha = tenue ? .28 : 1;
+    if (calza) { const pu = 2 + (reduce ? 0 : Math.floor(t * 3) % 2); R(x - 1 - pu, y - 1 - pu, 15 + pu * 2, 11 + pu * 2, '#00d2c6'); }
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(Math.round(x), Math.round(y + 9), 14, 2);
+    R(x - 1, y - 1, 15, 11, on ? '#ffffff' : '#2a1410'); R(x, y, 13, 9, '#fff4ec'); R(x, y, 13, 3, r.col); R(x + 5, y + 3, 3, 2, r.col); R(x + 6, y + 5, 1, 1, r.col);
+    if (r.s.plazo_cliente) { R(x + 12, y - 7, 1, 8, '#fff4ec'); R(x + 13, y - 7, 5, 4, '#ff8031'); }
+    if (r.s.pelota.some(p => p.quien === 'Camilo')) disc(x + 1, y + 9, 2, '#acd400');
+    ctx.globalAlpha = 1; hits.push({ x: x - 1, y: y - 8, w: 19, h: 20, type: 'req', id: r.s.nota });
+  }
+  function brasa(a, t) {
+    const s = 2, ox = Math.round(a.x) - 9, oy = Math.round(a.y) - 22, anda = a.estado === 'anda';
+    const bob = anda ? Math.floor(t * 8) % 2 : (a.activa ? Math.floor(t * 3 + a.ix) % 2 : 0), fl = Math.floor(t * 7 + a.ix) % 2;
+    const P = (x, y, w, h, c, b = bob) => R(ox + x * s, oy + y * s - b, w * s, h * s, c);
+    if (sel && sel.type === 'agent' && sel.id === a.id) R(ox + 1, oy + 23, 16, 2, '#ffffff');
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(ox + 3, oy + 21, 12, 2);
+    if (a.activa) { P(4, 0, 1, 1, '#ffe08a'); P(3 + fl, 1, 2, 1, '#ffb84d'); P(4, 2, 1, 1, '#ff7a3d'); } else P(4, 2, 1, 1, '#6b5a52');
+    const cu = a.activa ? '#c9733a' : '#7a5642', os = a.activa ? '#8a4a26' : '#5a3f31';
+    P(2, 3, 5, 1, os); P(1, 4, 7, 4, cu); if (a.activa) P(2, 4, 2, 1, '#e39a5c'); P(2, 8, 5, 1, os);
+    const cierra = !a.activa || ((t + a.ix * .37) % 5) < .15; P(3, 5, 1, 1, cierra ? os : '#fff6e0'); P(5, 5, 1, 1, cierra ? os : '#fff6e0');
+    P(1, 7, 7, 1, a.c); P(7, 8, 1, 1, a.c);
+    if (anda) { P(2 + fl, 9, 1, 2, '#3a2416', 0); P(6 - fl, 9, 1, 2, '#3a2416', 0); R(ox + 14, oy + 8 - bob, 7, 6, '#fff4ec'); R(ox + 14, oy + 8 - bob, 7, 2, a.c); }
+    else { P(3, 9, 1, 2, '#3a2416', 0); P(5, 9, 1, 2, '#3a2416', 0); }
+    if (a.id !== '_') hits.push({ x: ox, y: oy, w: 18, h: 24, type: 'agent', id: a.id });
+  }
+  function kamaji(t) {
+    /* Kamaji: una persona que opera la caldera, con diseño propio */
+    const x = Math.round(KAM.x), y = Math.round(KAM.y), sw = reduce ? 0 : Math.round(Math.sin(t * 2) * 2), piel = '#e2b48c', pp = ((t % 4.5) < .14);
+    ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.fillRect(x - 13, y - 1, 27, 3);
+    if (sel && sel.type === 'kam') R(x - 14, y + 3, 28, 2, '#ffffff');
+    R(x + 18, y - 24, 3, 24, '#5d6465'); R(x + 16, y - 2, 7, 3, '#3a2a22'); R(x + 17, y - 27 + sw, 8, 3, '#7d8384'); disc(x + 25, y - 26 + sw, 3, '#c2412b');
+    R(x - 7, y - 7, 6, 7, '#2a1c16'); R(x + 2, y - 7, 6, 7, '#2a1c16'); R(x - 8, y - 2, 7, 2, '#160846'); R(x + 2, y - 2, 7, 2, '#160846');
+    R(x - 9, y - 26, 19, 20, '#2c4a6b'); R(x - 9, y - 26, 4, 20, '#223a55'); R(x - 6, y - 24, 13, 16, '#c9933a'); R(x - 6, y - 24, 13, 2, '#e2b04c'); R(x - 3, y - 16, 7, 5, '#a8781a');
+    R(x - 13, y - 26, 5, 6, '#fff4ec'); R(x - 13, y - 20, 4, 8, piel); R(x - 18, y - 16 - sw, 8, 10, '#fff4ec'); R(x - 18, y - 16 - sw, 8, 3, '#00d2c6'); R(x - 16, y - 11 - sw, 4, 1, '#9687c6'); R(x - 16, y - 9 - sw, 4, 1, '#9687c6');
+    R(x + 10, y - 26, 5, 6, '#fff4ec'); R(x + 11, y - 21, 4, 4, piel); R(x + 13, y - 25 + sw, 6, 4, piel);
+    R(x - 2, y - 29, 5, 4, piel); disc(x, y - 35, 7, piel); R(x - 7, y - 35, 2, 5, '#3a2416'); R(x + 6, y - 35, 2, 5, '#3a2416');
+    R(x - 8, y - 43, 17, 6, '#7e33a7'); R(x - 8, y - 43, 17, 2, '#9e66bd'); R(x + 3, y - 38, 9, 2, '#5e267d');
+    R(x - 4, y - 35, 2, pp ? 1 : 2, '#160846'); R(x + 2, y - 35, 2, pp ? 1 : 2, '#160846'); R(x - 2, y - 31, 5, 1, '#8a4a26'); R(x - 6, y - 33, 2, 1, '#e39a7c'); R(x + 5, y - 33, 2, 1, '#e39a7c');
+    hits.push({ x: x - 20, y: y - 46, w: 48, h: 50, type: 'kam', id: 'kam' });
+  }
+  function consola(t) {
+    caja(9, 3.5, 3.2, .6, 8, 10, '#7d6655', '#5b4a3f', '#463a31');
+    for (let i = 0; i < 8; i++) { const p = iso(9.2 + i * .38, 4.1, 15), on = Math.floor(t * 3 + i * 1.7) % 3 === 0; R(p.x, p.y, 3, 3, on ? '#7dffb0' : '#2f5a44'); }
+  }
+  function mover(a, dt) {
+    if (!a.ruta || reduce) return;
+    if (a.estado === 'anda') {
+      const w = a.ruta[a.i], p = typeof w === 'string' ? Object.assign(punto(w), { z: 0, dice: a.dice[w] }) : w, dx = p.ix - a.ix, dy = p.iy - a.iy, dz = (p.z - a.z) / 10, d = Math.hypot(dx, dy, dz), v = 2.2 * dt;
+      if (d <= v) { a.ix = p.ix; a.iy = p.iy; a.z = p.z; if (p.pasa) a.i = (a.i + 1) % a.ruta.length; else { a.estado = 'quieta'; a.espera = 3.5; a.bur = p.dice; } } else { a.ix += dx / d * v; a.iy += dy / d * v; a.z += dz / d * v * 10; }
+    } else { a.espera -= dt; if (a.espera <= 0) { a.i = (a.i + 1) % a.ruta.length; a.estado = 'anda'; a.bur = ''; } }
+  }
+  /* ---------- cámara: zoom y desplazamiento ---------- */
+  const cam = { z: 1, x: W / 2, y: H / 2 }, dst = { z: 1, x: W / 2, y: H / 2 };
+  const limita = c => { c.z = Math.max(1, Math.min(4, c.z)); const mx = W / 2 / c.z, my = H / 2 / c.z; c.x = Math.max(mx, Math.min(W - mx, c.x)); c.y = Math.max(my, Math.min(H - my, c.y)); };
+  const aPant = (x, y) => ({ x: (x - cam.x) * cam.z + W / 2, y: (y - cam.y) * cam.z + H / 2 });
+  const aMundo = (x, y) => ({ x: (x - W / 2) / cam.z + cam.x, y: (y - H / 2) / cam.z + cam.y });
+  const verTodo = () => { dst.z = 1; dst.x = W / 2; dst.y = H / 2; };
+  function zoomEn(p, f) { const w = aMundo(p.x, p.y); dst.z = Math.max(1, Math.min(4, cam.z * f)); dst.x = w.x - (p.x - W / 2) / dst.z; dst.y = w.y - (p.y - H / 2) / dst.z; limita(dst); }
+  function enfoca(e, z = 3, marca = true) { const r = rooms[e], c = iso(r.ix + r.w / 2, r.iy + r.d / 2, r.z); dst.z = z; dst.x = c.x; dst.y = c.y - 4; limita(dst); if (marca) { sel = { type: 'room', id: e }; pintaPanel(); } }
+  enfocaSol = nota => { const s = D.solicitudes.find(x => x.nota === nota); if (s) enfoca(s.estado, 2.6, false); };
+
+  function dibuja(t, dt) {
+    hits = []; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(cam.z, 0, 0, cam.z, Math.round(W / 2 - cam.x * cam.z), Math.round(H / 2 - cam.y * cam.z));
+    suelo(t);
+    /* algoritmo del pintor: todo lo que se levanta del piso se ordena por profundidad (ix + iy) */
+    const cosas = [{ k: 9.4, f: () => { caldera(t); vapor(dt); } }, { k: 9.5, f: carbon }, { k: 12.8, f: () => kamaji(t) }, { k: 13.6, f: () => consola(t) }];
+    Object.keys(rooms).forEach(e => {
+      const r = rooms[e]; cosas.push({ k: r.ix + r.iy + 1.2, f: () => mueble(e, t) });
+      enSala(e).forEach((q, i) => { const ix = r.ix + .55 + (i % 4) * .68, iy = r.iy + (r.lat ? 1.15 : 1.5) + Math.floor(i / 4) * .6; let p = iso(ix, iy, r.z), k = ix + iy;
+        if (q.viaje && q.viaje.t < 1) { /* un susuwatari lo trae desde la sala anterior */
+          q.viaje.t += dt / 4; const o = rooms[q.viaje.de], ox = o.ix + o.w / 2, oy = o.iy + o.d / 2, u = Math.max(0, Math.min(1, q.viaje.t)), s = u * u * (3 - 2 * u), cx = ox + (ix - ox) * s, cy = oy + (iy - oy) * s, cz = o.z + (r.z - o.z) * s;
+          p = iso(cx, cy, cz); k = cx + cy; const pp = p; cosas.push({ k: k - .01, f: () => brasa({ x: pp.x - 8, y: pp.y + 2, ix: cx, estado: u > 0 && u < 1 ? 'anda' : 'quieta', activa: true, c: q.col, id: '_' }, t) }); }
+        q.wx = p.x; q.wy = p.y; const pf = p; cosas.push({ k, f: () => sobre(pf.x - 6, pf.y - 8, q, t) }); });
+    });
+    AG.forEach(a => { const p = iso(a.ix, a.iy, a.z); a.x = p.x; a.y = p.y + 2; cosas.push({ k: a.ix + a.iy, f: () => brasa(a, t) }); });
+    cosas.sort((a, b) => a.k - b.k).forEach(c => c.f());
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const v = ctx.createRadialGradient(W / 2, H / 2, 150, W / 2, H / 2, 400); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,4,2,.5)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+  /* capas HTML: nombres de sala, keys y burbujas; siguen a la cámara */
+  const fijas = [];
+  const etq = (html, x, y, cls, tr) => { const d = document.createElement('div'); d.className = 'etq ' + (cls || ''); d.innerHTML = html; if (tr) d.style.transform = tr; escena.appendChild(d); const o = { d, x, y }; fijas.push(o); return o; };
+  const pon = (d, x, y) => { const p = aPant(x, y), fuera = p.x < -10 || p.x > W + 10 || p.y < -6 || p.y > H + 6; d.style.visibility = fuera ? 'hidden' : ''; d.style.left = (p.x / W * 100) + '%'; d.style.top = (p.y / H * 100) + '%'; };
+  const CORTO = { 'en-isidora': 'En Isidora', 'pr-listo': 'PR listo', 'requiere-decision-po': 'Decisión del PO', 'con-dev': 'Con el dev', 'investigacion-cerrada': 'Inv. cerrada', 'preguntas-pendientes': 'Preguntas', 'spike-levantada': 'Spike', 'en-produccion': 'Producción', 'en-desarrollo': 'Desarrollo' };
+  Object.keys(rooms).forEach(e => { const r = rooms[e], n = enSala(e).length, p = r.lat ? iso(r.ix, r.iy + r.d * .55, r.z) : iso(r.ix + r.w * .5, r.iy + r.d, r.z);
+    etq(`${esc(CORTO[e] || sala[e].nombre)}<b>${n}</b>`, p.x + (r.lat ? -3 : 0), p.y + (r.lat ? -7 : 3), (r.lat ? 'lat' : '') + (n ? '' : ' cero'), r.lat ? 'translateX(-100%)' : 'translateX(-50%)'); });
+  etq('Kamaji', KAM.x - 46, KAM.y + 6, '', 'translateX(-100%)'); etq('La caldera', CAL.x - 118, CAL.y - 34);
+  reqs.forEach(q => { q.et = etq(esc(q.s.item || 'Sin ítem'), 0, 0, 'llave', 'translateX(-50%)'); });
+  const bur = {}; [...AG, { id: 'kam' }].forEach(o => { const d = document.createElement('div'); d.className = 'bur'; d.hidden = true; escena.appendChild(d); bur[o.id] = d; });
+  function capas(t) {
+    reqs.forEach(q => { const ver = cam.z >= 1.7 || (busca && coincide(q.s, busca)) || (sel && sel.type === 'req' && sel.id === q.s.nota); q.et.d.hidden = !ver; q.et.x = q.wx; q.et.y = q.wy + 4; });
+    fijas.forEach(o => pon(o.d, o.x, o.y));
+    AG.forEach(a => { const d = bur[a.id]; if (!a.bur) { d.hidden = true; return; } d.hidden = false; if (d.textContent !== a.bur) d.textContent = a.bur; pon(d, a.x, a.y - 25); });
+    const tx = frases[Math.floor(t / 4) % frases.length], d = bur.kam; d.hidden = false; if (d.textContent !== tx) d.textContent = tx; pon(d, KAM.x, KAM.y - 46);
+  }
+  /* panel */
+  pintaPanel = function () {
+    const P = $('panel'); let h = '';
+    const volver = '<button class="pill volver">← Todas las solicitudes</button>';
+    if (sel && sel.type === 'req') { h = volver + ficha(D.solicitudes.find(s => s.nota === sel.id)); }
+    else if (sel && sel.type === 'agent') { const a = AG.find(x => x.id === sel.id); h = volver + `<h3>Susuwatari ${esc(a.n)}</h3><p>${esc(a.d)}</p><p>${a.activa ? 'Tiene trabajo en ' + esc((a.ruta || [a.casa]).filter(e => typeof e === 'string' && enSala(e).length).map(e => sala[e].nombre).join(' y ')) + '.' : 'Descansa: su sala está vacía.'}</p>`; }
+    else if (sel && sel.type === 'kam') { h = volver + `<h3>Kamaji</h3><p>Opera la caldera: recibe cada ficha, busca la nota y decide qué susuwatari se levanta. Corre en la pasada diaria de las 9:30 y cada vez que alguien responde en un hilo.</p><p>Hoy: ${frases.map(esc).join(' · ')}.</p>`; }
+    else if (sel && sel.type === 'cal') { h = volver + `<h3>La caldera</h3><p>El carbón es la información: tickets, documentos y datos. Lo que mide hoy:</p><p>${[`Primera respuesta: ${n(I['1_primera_respuesta'].mediana)} días`, `Estimación: ${n(I['2_factibilidad_y_estimacion'].mediana_desde_levantada_a_isidora)} día desde Isidora`, `${I['3_preguntas_pendientes'].abiertas} preguntas abiertas`, `${I['4_pr_que_esperan'].cantidad} PR esperan a un dev`, `${n(I['5_intervenciones_de_camilo'].mediana_directas)} intervenciones de Camilo por solicitud`, I['6_spikes_sin_partir'] ? `${I['6_spikes_sin_partir'].sin_partir} spikes sin partir` : ''].filter(Boolean).map(esc).join('<br>')}</p><p><a href="#indicadores">Ver los indicadores</a></p>`; }
+    else {
+      const base = sel && sel.type === 'room' ? D.solicitudes.filter(s => s.estado === sel.id) : D.solicitudes, lista = base.filter(s => coincide(s, busca));
+      h = (sel ? volver + `<h3>${esc(sala[sel.id].nombre)}</h3><p>La avanza: ${esc(sala[sel.id].avanza)}.</p>` : `<h3>Solicitudes${busca ? ' encontradas' : ''}</h3>`) +
+        (lista.length ? lista.map(s => { const i = FLUJO.indexOf(s.estado), c = reqs.find(r => r.s === s).col, ten = filtro && !s.pelota.some(p => p.quien === filtro);
+          return `<button class="sol ${ten ? 'tenue' : ''}" data-n="${esc(s.nota)}"><span class="t">${esc(s.item || 'Sin ítem')}${s.sp_investigacion ? ' · ' + esc(s.sp_investigacion) : ''} · ${esc(s.cliente || 'Sin cliente')}</span><span class="ti">${esc(s.titulo)}</span><span class="pips">${FLUJO.map((_, k) => `<i style="${i < 0 ? '' : k <= i ? 'background:' + c : ''}"></i>`).join('')}</span><span class="m">${esc(sala[s.estado].nombre)}${s.movio && s.movio.de && sala[s.movio.de] ? ' (venía de ' + esc(sala[s.movio.de].nombre) + ')' : s.movio && !s.movio.de ? ' (nueva)' : ''} · espera a ${esc(s.pelota.map(p => p.quien).join(', ') || 'nadie')}</span></button>`; }).join('') : `<p>${busca ? 'Nada calza con esa búsqueda.' : 'Sala vacía.'}</p>`);
+    }
+    P.innerHTML = h; P.scrollTop = 0;
+    P.querySelectorAll('.volver').forEach(b => b.onclick = () => { sel = null; pintaPanel(); });
+    P.querySelectorAll('button.sol').forEach(b => b.onclick = () => { sel = { type: 'req', id: b.dataset.n }; pintaPanel(); enfocaSol(b.dataset.n); });
+  };
+  /* buscador: filtra la lista, enciende los sobres y lleva la cámara a su sala */
+  $('q').addEventListener('input', ev => {
+    busca = plano(ev.target.value.trim()); const m = D.solicitudes.filter(s => coincide(s, busca));
+    $('q-n').textContent = busca ? `${m.length} de ${D.solicitudes.length}` : ''; sel = null; pintaPanel();
+    const est = [...new Set(m.map(s => s.estado))]; if (busca && est.length === 1) enfoca(est[0], m.length === 1 ? 2.8 : 2.3, false); else verTodo();
+  });
+  /* ratón: clic, arrastre, clic derecho, doble clic, rueda y ayuda flotante */
+  const tip = $('tip'); let arr = null;
+  const pos = ev => { const rc = cv.getBoundingClientRect(); return { x: (ev.clientX - rc.left) / rc.width * W, y: (ev.clientY - rc.top) / rc.height * H }; };
+  const bajo = (sx, sy) => { const w = aMundo(sx, sy), orden = { cal: 1, kam: 1, agent: 2, req: 3 }; let hit = null;
+    for (const h of hits) if (w.x >= h.x && w.x <= h.x + h.w && w.y >= h.y && w.y <= h.y + h.h && (!hit || orden[h.type] >= orden[hit.type])) hit = h;
+    if (!hit) for (const e of Object.keys(rooms)) { const r = rooms[e], p = screenToIso(w.x, w.y, r.z); if (p.ix >= r.ix && p.ix <= r.ix + r.w && p.iy >= r.iy && p.iy <= r.iy + r.d) hit = { type: 'room', id: e }; }
+    return hit; };
+  const salaDe = h => !h ? null : h.type === 'room' ? h.id : h.type === 'req' ? D.solicitudes.find(s => s.nota === h.id).estado : null;
+  cv.addEventListener('pointerdown', ev => { if (ev.button) return; const p = pos(ev); arr = { x: p.x, y: p.y, cx: dst.x, cy: dst.y, mov: false }; });
+  cv.addEventListener('pointermove', ev => {
+    const p = pos(ev);
+    if (arr && ev.buttons) { const dx = p.x - arr.x, dy = p.y - arr.y; if (Math.hypot(dx, dy) > 4) arr.mov = true; if (arr.mov && cam.z > 1) { dst.x = arr.cx - dx / cam.z; dst.y = arr.cy - dy / cam.z; limita(dst); cam.x = dst.x; cam.y = dst.y; cv.style.cursor = 'grabbing'; tip.hidden = true; } return; }
+    const h = bajo(p.x, p.y); cv.style.cursor = h ? 'pointer' : cam.z > 1 ? 'grab' : 'default';
+    let tx = '';
+    if (h && h.type === 'req') { const s = D.solicitudes.find(x => x.nota === h.id); tx = `<b>${esc(s.item || 'Sin ítem')} · ${esc(s.cliente || 'Sin cliente')}</b><br>${esc(s.titulo)}<br><i>Espera a ${esc(s.pelota.map(q => q.quien).join(', ') || 'nadie')}</i>`; }
+    else if (h && h.type === 'agent') tx = `<b>Susuwatari ${esc(AG.find(a => a.id === h.id).n)}</b>`;
+    else if (h && h.type === 'room') tx = `<b>${esc(sala[h.id].nombre)}</b> · ${enSala(h.id).length}<br><i>Clic derecho para acercar</i>`;
+    else if (h) tx = `<b>${h.type === 'kam' ? 'Kamaji' : 'La caldera'}</b>`;
+    tip.hidden = !tx; if (tx) { tip.innerHTML = tx; tip.style.left = (p.x / W * 100) + '%'; tip.style.top = (p.y / H * 100) + '%'; tip.style.transform = `translate(${p.x > W * .62 ? 'calc(-100% - 10px)' : '12px'}, ${p.y > H * .7 ? 'calc(-100% - 8px)' : '12px'})`; }
+  });
+  cv.addEventListener('pointerup', ev => { const a = arr; arr = null; if (ev.button || !a || a.mov) return; const p = pos(ev), h = bajo(p.x, p.y); sel = h ? { type: h.type, id: h.id } : null; pintaPanel(); });
+  cv.addEventListener('pointerleave', () => { tip.hidden = true; arr = null; });
+  const acerca = ev => { ev.preventDefault(); const p = pos(ev), e = salaDe(bajo(p.x, p.y)); if (e) enfoca(e, 3, true); else zoomEn(p, 1.8); };
+  cv.addEventListener('dblclick', acerca);
+  const menu = $('menu'), cierraMenu = () => { menu.hidden = true; };
+  cv.addEventListener('contextmenu', ev => {
+    ev.preventDefault(); tip.hidden = true; const p = pos(ev), h = bajo(p.x, p.y), e = salaDe(h), s = h && h.type === 'req' ? D.solicitudes.find(x => x.nota === h.id) : null, it = [];
+    const a = (tx, href) => `<a href="${esc(href)}" target="_blank" rel="noopener">${tx}</a>`, b = (tx, k) => `<button data-k="${k}">${tx}</button>`;
+    if (s) { it.push(`<div class="mt">${esc(s.item || 'Sin ítem')} · ${esc(s.cliente || 'Sin cliente')}</div>`, b('Abrir la ficha', 'ficha'));
+      if (s.hilo_original) it.push(a('Ir al hilo de origen', s.hilo_original)); if (s.hilo_isidora) it.push(a('Ir al hilo de Isidora', s.hilo_isidora));
+      if (s.item) it.push(a('Abrir en Jira', 'https://rflexio.atlassian.net/browse/' + s.item), b('Copiar la key', 'copia')); it.push('<hr>'); }
+    if (e) { if (!s) it.push(`<div class="mt">${esc(sala[e].nombre)} · ${enSala(e).length}</div>`); it.push(b('Acercar esta sala', 'sala'), b('Ver sus solicitudes en el panel', 'lista')); if (enSala(e).length) it.push(b('Ir a su detalle, más abajo', 'detalle')); it.push('<hr>'); }
+    it.push(b('Acercar aquí', 'mas'), b('Alejar', 'menos'), b('Ver todo', 'todo'), '<hr>', b(pausa ? 'Reanudar la animación' : 'Pausar la animación', 'pausa'));
+    if (movidas.length) it.push(b('Repetir los movimientos del día', 'viajes'));
+    menu.innerHTML = it.join(''); menu.hidden = false; menu.style.left = (p.x / W * 100) + '%'; menu.style.top = (p.y / H * 100) + '%';
+    menu.style.transform = `translate(${p.x > W * .62 ? '-100%' : '0'}, ${p.y > H * .5 ? '-100%' : '0'})`;
+    menu.querySelectorAll('a').forEach(x => x.onclick = cierraMenu);
+    menu.querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.k; cierraMenu();
+      if (k === 'ficha') { sel = { type: 'req', id: s.nota }; pintaPanel(); }
+      else if (k === 'copia') { try { navigator.clipboard.writeText(s.item).catch(() => {}); } catch (err) {} }
+      else if (k === 'sala') enfoca(e, 3, true);
+      else if (k === 'lista') { sel = { type: 'room', id: e }; pintaPanel(); }
+      else if (k === 'detalle') { abreSala(e); }
+      else if (k === 'mas') zoomEn(p, 1.8); else if (k === 'menos') zoomEn(p, 1 / 1.8); else if (k === 'todo') verTodo();
+      else if (k === 'pausa') $('pausa').click(); else if (k === 'viajes') repiteViajes(); });
+  });
+  document.addEventListener('pointerdown', ev => { if (!menu.hidden && !menu.contains(ev.target)) cierraMenu(); });
+  window.addEventListener('scroll', cierraMenu, { passive: true });
+  cv.addEventListener('wheel', ev => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); zoomEn(pos(ev), ev.deltaY < 0 ? 1.25 : .8); }, { passive: false });
+  $('zmas').onclick = () => zoomEn({ x: W / 2, y: H / 2 }, 1.5); $('zmenos').onclick = () => zoomEn({ x: W / 2, y: H / 2 }, 1 / 1.5); $('ztodo').onclick = verTodo;
+  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; if (!menu.hidden) cierraMenu(); else if (dst.z > 1) verTodo(); });
+  $('pausa').onclick = () => { pausa = !pausa; $('pausa').textContent = pausa ? 'Reanudar' : 'Pausar'; };
+  function ciclo(ahora) {
+    const rdt = Math.min(.05, (ahora - ultimo) / 1000), dt = pausa ? 0 : rdt; ultimo = ahora; T += dt;
+    if (!(arr && arr.mov)) { const k = reduce ? 1 : Math.min(1, rdt * 9); cam.z += (dst.z - cam.z) * k; cam.x += (dst.x - cam.x) * k; cam.y += (dst.y - cam.y) * k; limita(cam); }
+    AG.forEach(a => mover(a, dt)); dibuja(T, dt); capas(T); requestAnimationFrame(ciclo);
+  }
+  pintaPanel(); requestAnimationFrame(ciclo);
+})();
+
+/* ---------- gráficos de línea de los indicadores ---------- */
+const SERIE_COL = ['#1fb5aa', '#e8792f', '#a678e0'];
+let ventana = 30, grano = 'dia';
+const GRAFS = [
+  { t: '1 · Solicitudes y primera respuesta', sub: 'acumuladas', k: ['recibidas', 'respondidas'], n: ['Recibidas', 'Con primera respuesta'] },
+  { t: '2 · Estimaciones de Isidora', sub: 'acumuladas', k: ['estimadas', 'publicadas'], n: ['Entregadas', 'Publicadas en su hilo'] },
+  { t: '3 · Preguntas abiertas', sub: 'al cierre de cada día', k: ['preguntas_abiertas'], n: ['Preguntas abiertas'] },
+  { t: '4 · PR que esperan a un dev', sub: 'al cierre de cada día', k: ['pr_esperando'], n: ['PR esperando'] },
+  { t: '5 · Intervenciones de Camilo', sub: 'líneas de Historia por período', k: ['camilo_directas', 'camilo_con_ok', 'avisos_de_kamaji'], n: ['Directas', 'Con su OK', 'Avisos de Kamaji'], flujo: true },
+  { t: '6 · Spikes de PBP sin partir', sub: 'una medición por corte', k: ['spikes_sin_partir'], n: ['Spikes sin partir'], hist: true }
+];
+function datosGraf(g) {
+  const hoy = new Date(D.hoy + 'T12:00'), desde = ventana ? new Date(hoy - (ventana - 1) * 864e5) : null;
+  let filas = (g.hist ? D.historial.map(h => ({ fecha: h.fecha, spikes_sin_partir: h.spikes_sin_partir === '' ? null : +h.spikes_sin_partir })) : D.series)
+    .filter(r => !desde || new Date(r.fecha + 'T12:00') >= desde);
+  if (grano === 'semana' && !g.hist) {
+    const sem = new Map();
+    filas.forEach(r => { const d = new Date(r.fecha + 'T12:00'), lu = new Date(d - ((d.getDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); if (!sem.has(lu)) sem.set(lu, []); sem.get(lu).push(r); });
+    filas = [...sem.values()].map(rs => { const o = { fecha: rs[rs.length - 1].fecha }; g.k.forEach(k => o[k] = g.flujo ? rs.reduce((a, r) => a + r[k], 0) : rs[rs.length - 1][k]); return o; });
+  }
+  return filas;
+}
+function pintaGrafs() {
+  $('graf-ctl').innerHTML = '<span class="l">Ventana</span>' + [[7, '7 días'], [14, '14 días'], [30, '30 días'], [90, '90 días'], [0, 'Todo']].map(([v, tx]) => `<button class="pill ${ventana === v ? 'act' : ''}" data-v="${v}">${tx}</button>`).join('') +
+    '<span class="l" style="margin-left:14px">Granularidad</span>' + [['dia', 'Diaria'], ['semana', 'Semanal']].map(([v, tx]) => `<button class="pill ${grano === v ? 'act' : ''}" data-g="${v}">${tx}</button>`).join('');
+  $('graf-ctl').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.dataset.v != null) ventana = +b.dataset.v; else grano = b.dataset.g; pintaGrafs(); });
+  const cont = $('grafs'); cont.innerHTML = '';
+  GRAFS.forEach(g => {
+    const filas = datosGraf(g), card = document.createElement('div'); card.className = 'graf card';
+    const W = 360, H = 170, m = { l: 30, r: 12, t: 10, b: 22 }, max = Math.max(1, ...filas.flatMap(r => g.k.map(k => r[k] ?? 0)));
+    const paso = max <= 4 ? 1 : max <= 10 ? 2 : max <= 20 ? 5 : max <= 50 ? 10 : max <= 100 ? 20 : 50, tope = Math.ceil(max / paso) * paso;
+    const t0 = filas.length ? new Date(filas[0].fecha + 'T12:00') : 0, t1 = filas.length ? new Date(filas[filas.length - 1].fecha + 'T12:00') : 0, span = Math.max(1, t1 - t0);
+    const X = r => filas.length === 1 ? (m.l + W - m.r) / 2 : m.l + (new Date(r.fecha + 'T12:00') - t0) / span * (W - m.l - m.r), Y = v => m.t + (1 - v / tope) * (H - m.t - m.b);
+    const ult = filas[filas.length - 1];
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.t)}">`;
+    for (let v = 0; v <= tope; v += paso) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.1)"/><text x="${m.l - 6}" y="${Y(v) + 3.5}" text-anchor="end" class="eje">${v}</text>`;
+    if (filas.length) { svg += `<text x="${m.l}" y="${H - 5}" class="eje">${f(filas[0].fecha)}</text>`; if (filas.length > 1) svg += `<text x="${W - m.r}" y="${H - 5}" text-anchor="end" class="eje">${f(ult.fecha)}</text>`; }
+    g.k.forEach((k, i) => { const pts = filas.filter(r => r[k] != null);
+      if (pts.length > 1) svg += `<polyline fill="none" stroke="${SERIE_COL[i]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(r => X(r).toFixed(1) + ',' + Y(r[k]).toFixed(1)).join(' ')}"/>`;
+      if (pts.length) { const r = pts[pts.length - 1]; svg += `<circle cx="${X(r)}" cy="${Y(r[k])}" r="4" fill="${SERIE_COL[i]}" stroke="#210b6a" stroke-width="2"/>`; }
+      if (pts.length && pts.length < 4) pts.slice(0, -1).forEach(r => svg += `<circle cx="${X(r)}" cy="${Y(r[k])}" r="4" fill="${SERIE_COL[i]}" stroke="#210b6a" stroke-width="2"/>`); });
+    svg += `<line class="mira" y1="${m.t}" y2="${H - m.b}" stroke="rgba(255,255,255,.5)" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+    card.innerHTML = `<div class="gt">${esc(g.t)}<span>${esc(g.sub)}${grano === 'semana' && !g.hist ? ', por semana' : ''}</span></div>
+      <div class="gl">${g.k.map((k, i) => `<span><i style="background:${SERIE_COL[i]}"></i>${esc(g.n[i])} <b>${ult && ult[k] != null ? n(ult[k]) : '—'}</b></span>`).join('')}</div>
+      <div class="gp">${filas.length ? svg : '<p class="nota">Sin datos en esta ventana.</p>'}<div class="gtip" hidden></div></div>
+      ${g.hist && filas.length < 3 ? '<p class="nota">Se suma un punto por cada corte; todavía hay pocos.</p>' : ''}
+      <details><summary>Ver tabla</summary><table class="tabla"><tr><th>Fecha</th>${g.n.map(x => `<th class="c">${esc(x)}</th>`).join('')}</tr>${filas.slice().reverse().slice(0, 40).map(r => `<tr><td>${f(r.fecha)}</td>${g.k.map(k => `<td class="c num">${r[k] == null ? '—' : n(r[k])}</td>`).join('')}</tr>`).join('')}</table></details>`;
+    cont.appendChild(card);
+    const s = card.querySelector('svg'), tipg = card.querySelector('.gtip'), mira = card.querySelector('.mira'); if (!s) return;
+    s.addEventListener('pointermove', ev => { const rc = s.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * W; let r = filas[0], best = 1e9; filas.forEach(q => { const d = Math.abs(X(q) - px); if (d < best) { best = d; r = q; } });
+      mira.setAttribute('x1', X(r)); mira.setAttribute('x2', X(r)); mira.setAttribute('visibility', 'visible');
+      tipg.hidden = false; tipg.innerHTML = `<b>${f(r.fecha)}-${r.fecha.slice(0, 4)}</b>` + g.k.map((k, i) => `<div><i style="background:${SERIE_COL[i]}"></i><b>${r[k] == null ? '—' : n(r[k])}</b> ${esc(g.n[i])}</div>`).join('');
+      tipg.style.left = (X(r) / W * 100) + '%'; tipg.style.transform = `translate(${X(r) > W * .6 ? 'calc(-100% - 8px)' : '8px'}, 0)`; });
+    s.addEventListener('pointerleave', () => { tipg.hidden = true; mira.setAttribute('visibility', 'hidden'); });
+  });
+}
+pintaGrafs();
+}
+
+/* ---------- la puerta: con datos incrustados abre directo; sin ellos, los pide con sesión @rflex.cl ---------- */
+(async function () {
+  if (D) return arrancar();
+  const P = $('puerta'), msg = tx => { $('p-msg').textContent = tx; };
+  $('wrap').hidden = true; P.hidden = false; $('logo-p').innerHTML = LOGO;
+  const l = $('logo-p').querySelector('svg'); if (l) { l.classList.add('logo'); l.removeAttribute('width'); l.removeAttribute('height'); l.setAttribute('aria-label', 'rFlex.io'); }
+  if (!CONFIG || !CONFIG.supabaseUrl || !CONFIG.supabaseAnonKey) return msg('Esta copia no trae datos ni conexión: se genera con caldera/publicar.py.');
+  try { await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'; s.onload = ok; s.onerror = () => no(new Error('sin red, o CDN bloqueado')); document.head.appendChild(s); }); }
+  catch (e) { return msg('No se pudo cargar la librería de Supabase: ' + e.message + '.'); }
+  const SB = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } });
+  const salir = async () => { try { await SB.auth.signOut(); } catch (e) {} location.reload(); };
+  $('p-salir').onclick = salir;
+  let enCurso = false, listo = false;
+  const entrar = async s => {
+    if (!s || enCurso || listo) return; enCurso = true; $('p-google').hidden = true; msg('Leyendo la caldera…');
+    const { data, error } = await SB.rpc('caldera_payload');
+    if (error || !data || !Array.isArray(data.solicitudes)) { enCurso = false; msg(error ? (error.message || 'No se pudo leer la caldera.') : 'La respuesta no trae solicitudes.'); $('p-salir').hidden = false; return; }
+    D = data; listo = true; P.hidden = true; $('wrap').hidden = false; arrancar();
+    const b = document.createElement('button'); b.className = 'sesion'; b.textContent = 'Cerrar sesión'; b.onclick = salir;
+    $('pie-sesion').append(' · ' + ((s.user && s.user.email) || '') + ' · ', b);
+  };
+  const volviendo = /[?&]code=/.test(location.search) || /access_token=/.test(location.hash);
+  SB.auth.onAuthStateChange((ev, s) => { if (s && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) entrar(s); });
+  const { data: { session } } = await SB.auth.getSession();
+  if (session) return entrar(session);
+  if (volviendo) { msg('Cerrando el ingreso con Google…'); setTimeout(() => { if (!listo && !enCurso) { msg('El ingreso no terminó. Intenta de nuevo, por favor.'); $('p-google').hidden = false; } }, 6000); }
+  else $('p-google').hidden = false;
+  $('p-google').onclick = async () => {
+    msg('');
+    const { error } = await SB.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { hd: CONFIG.dominio || 'rflex.cl', prompt: 'select_account' } } });
+    if (error) msg(error.message);
+  };
+})();
+
+</script>
+</body>
+</html>
