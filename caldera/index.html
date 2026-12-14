@@ -740,7 +740,7 @@ pintaGrafs();
     if (!s || enCurso || listo) return; enCurso = true; $('p-google').hidden = true; msg('Leyendo la caldera…');
     const { data, error } = await SB.rpc('caldera_payload');
     if (error || !data || !Array.isArray(data.solicitudes)) { enCurso = false; msg(error ? (error.message || 'No se pudo leer la caldera.') : 'La respuesta no trae solicitudes.'); $('p-salir').hidden = false; return; }
-    D = data; listo = true; P.hidden = true; $('wrap').hidden = false; arrancar();
+    D = data; listo = true; P.hidden = true; $('logo-p').innerHTML = ''; /* el logo repite ids de recorte: uno solo en la página */ $('wrap').hidden = false; arrancar();
     const b = document.createElement('button'); b.className = 'sesion'; b.textContent = 'Cerrar sesión'; b.onclick = salir;
     $('pie-sesion').append(' · ' + ((s.user && s.user.email) || '') + ' · ', b);
   };
