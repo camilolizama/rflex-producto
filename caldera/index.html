@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>La caldera de Kamaji</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9733a' stroke='%238a4a26' stroke-width='5'/%3E%3Cpath d='M33 12c1 10 12 13 12 25a13 13 0 0 1-26 0c0-6 4-9 6-14 3 2 4 5 4 8 3-5 5-11 4-19z' fill='%23ffe08a'/%3E%3Cpath d='M32 31c1 5 6 6 6 11a6 6 0 0 1-12 0c0-4 4-6 6-11z' fill='%23ff8031'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Tablero de la caldera de Kamaji: muestra en qué sala del flujo está cada solicitud de producto, a quién se espera y seis indicadores de mejora. Se filtra por persona y cada ficha abre su detalle. Arriba hay una sala de calderas animada en pixel art, con un sobre por solicitud. Tema oscuro con la marca rFlex; es un tablero de seguimiento tipo kanban con métricas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -54,6 +55,7 @@ h1,h2,h3{font-weight:600;margin:0}
   <button id="p-salir" class="sec2" hidden>Cerrar sesión</button>
   <p style="font-size:13px">Solo cuentas <b>@rflex.cl</b>. La sesión del portal rflex.producto sirve aquí.</p>
 </div></div>
+<div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
 <div class="wrap" id="wrap">
 
 <style>
@@ -67,12 +69,34 @@ h1,h2,h3{font-weight:600;margin:0}
 </header>
 <style>
 .cab2{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 28px}
-.cab2 h1{font-size:34px;line-height:1.1}
-.cab2 h1 mark{background:var(--morado);color:#fff;padding:0 8px;border-radius:0}
+.cab2 h1{font-size:38px;line-height:1.1}
+.cab2 h1{font-weight:300;letter-spacing:-.01em}.cab2 h1 b{font-weight:700}
+.cab2 h1 em{font-style:normal;font-weight:700;color:var(--indigo-200);background:linear-gradient(transparent 14%,var(--naranjo) 14%,var(--naranjo) 90%,transparent 90%);padding:0 10px;border-radius:0}
+.ceja{display:block;font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--turquesa);margin-bottom:8px}
+.vivo{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.luz{width:10px;height:10px;border-radius:50%;background:var(--turquesa);box-shadow:0 0 0 4px rgba(0,210,198,.18);flex:none}
+.luz.ambar{background:var(--naranjo);box-shadow:0 0 0 4px rgba(255,128,49,.2)}.luz.gris{background:var(--indigo-50);box-shadow:none}
+.vivo b{color:#fff;font-weight:500}
+#recarga{font-family:inherit;cursor:pointer;margin-left:4px}#recarga[hidden],#simula[hidden]{display:none}.leyenda button{white-space:nowrap}#recarga:hover{border-color:var(--turquesa)}
+.resumen button.pill{font-family:inherit;cursor:pointer}.resumen button.pill:hover{border-color:var(--turquesa)}
+.resumen button.pill.on{background:var(--turquesa);border-color:var(--turquesa);color:var(--indigo-200);font-weight:500}
+.aviso{position:fixed;right:18px;bottom:18px;z-index:20;max-width:380px;background:#fff;color:var(--indigo-200);border-radius:var(--r-card);padding:12px 16px;font-size:14px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.45);border-left:6px solid var(--naranjo)}
+.aviso[hidden]{display:none}.aviso b{font-weight:600}.aviso button{font:inherit;float:right;border:0;background:none;cursor:pointer;color:var(--morado);margin-left:10px}
+.mov{margin-top:10px}.mov summary{color:var(--indigo-25)}.mov li b{color:#fff;font-weight:500}
+.quita{font:inherit;font-size:12.5px;color:var(--turquesa);background:none;border:0;cursor:pointer;padding:0;margin-left:8px}
 .cab2 p{margin:8px 0 0;color:var(--texto-2);font-size:16px}
 .resumen{display:flex;flex-wrap:wrap;gap:8px}.resumen b{font-weight:600}
 .grilla{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:18px;align-items:start;margin-top:18px}
 @media (max-width:960px){.grilla{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .wrap{padding:18px 14px 32px}.cab2 h1{font-size:30px}.ceja{font-size:11px}
+  .grilla>aside{order:-1}#panel{max-height:56vh!important;min-height:0!important}
+  .etq.cero{display:none}.etq{font-size:9px}.leyenda>span:first-child{display:none}
+  .desp summary{grid-template-columns:minmax(0,1fr) auto}.desp summary .der{grid-column:1/-1;text-align:left}
+  .barra{grid-template-columns:minmax(0,1fr) auto}.barra .bb{grid-column:1/-1;grid-row:2}
+  .aviso{left:12px;right:12px;bottom:12px;max-width:none}
+  .vivo{display:block}.luz{display:inline-block;margin-right:8px}
+}
 .escena{position:relative;aspect-ratio:640/400;border-radius:var(--r-card);overflow:hidden;border:2px solid var(--indigo-50);background:#140e0c}
 .escena canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
 .etq{position:absolute;pointer-events:none;color:#fff;background:rgba(20,10,6,.8);border-radius:6px;padding:0 6px;white-space:nowrap;font:500 clamp(8px,.95vw,12.5px)/1.35 'Outfit',sans-serif}
@@ -84,7 +108,7 @@ h1,h2,h3{font-weight:600;margin:0}
 .leyenda button{font-family:inherit;cursor:pointer}
 #caja{padding:14px}
 #panel{max-height:calc((100vw - 48px) * .40);min-height:340px;overflow:auto;margin-top:10px;padding-right:2px}
-@media (max-width:960px){#panel{max-height:none}}
+@media (max-width:960px){#panel{max-height:70vh}}
 .busca{display:flex;align-items:center;gap:8px}
 .busca input{flex:1;min-width:0;font:400 14px 'Outfit',sans-serif;color:#fff;background:var(--card-2);border:1px solid var(--borde);border-radius:var(--r-pill);padding:7px 14px}
 .busca input::placeholder{color:var(--indigo-50)}.busca input:focus{outline:2px solid var(--turquesa);outline-offset:1px}
@@ -112,13 +136,14 @@ button.sol.tenue{opacity:.35}
 .volver{font-family:inherit;cursor:pointer;margin-bottom:12px}
 </style>
 <section class="cab2">
-  <div><h1>La <mark>caldera</mark> de Kamaji</h1><p id="corte"></p></div>
+  <div><span class="ceja">Producto 360° · Solicitudes</span><h1>La <em>caldera</em> de <b>Kamaji</b></h1><p id="corte"></p></div>
   <div class="resumen" id="resumen"></div>
 </section>
 <div class="grilla">
   <section aria-label="Sala de calderas">
     <div class="escena" id="escena"><div class="zoom"><button id="zmas" aria-label="Acercar">+</button><button id="zmenos" aria-label="Alejar">−</button><button id="ztodo">Ver todo</button></div><div class="tip" id="tip" hidden></div><div class="menu" id="menu" hidden></div><canvas id="sala" role="img" aria-label="Sala de calderas en pixel art isométrico: trece salas, una por estado, con un sobre por cada solicitud y susuwatari que los mueven. La lista del panel tiene el mismo contenido."></canvas></div>
-    <div class="leyenda"><span>Clic: abre la ficha. Clic derecho: menú para acercar, alejar y abrir hilos. Doble clic: acerca la sala. Ctrl + rueda: zoom. Arrastra para moverte y Esc para ver todo. La banderita naranja marca plazo de cliente.</span><button class="pill" id="pausa">Pausar</button></div>
+    <div class="leyenda"><span>Clic abre la ficha · clic derecho, menú con los hilos · doble clic acerca · Esc ve todo. La banderita naranja marca plazo de cliente; pasa el mouse por un susuwatari para ver qué hace.</span><span><button class="pill" id="simula" hidden>Simular un cambio</button> <button class="pill" id="pausa">Pausar</button></span></div>
+    <details class="mov" id="mov" hidden></details>
   </section>
   <aside class="card" id="caja"><div class="busca"><input id="q" type="search" placeholder="Buscar por key o título: PBP, SP, cliente" aria-label="Buscar solicitudes por key o título"><span id="q-n"></span></div><div id="panel" aria-live="polite"></div></aside>
 </div>
@@ -139,7 +164,7 @@ button.sol.tenue{opacity:.35}
 .sala-h h3{font-size:18px}.sala-h .av{color:var(--texto-2);font-size:13px}
 .desp.sala .n,.sala-h .n{background:var(--turquesa);color:var(--indigo-200);font-weight:600;border-radius:var(--r-pill);padding:1px 11px;font-size:14px}
 .sala.lat .n{background:var(--naranjo)}
-.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px}
 .ficha{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .ficha .cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .ficha .item{font-weight:600;font-size:16px}.ficha .cli{color:var(--turquesa);font-weight:400}
@@ -166,7 +191,7 @@ details ul{margin:6px 0 0;padding-left:18px}details li{margin-bottom:4px}
 </section>
 
 <style>
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
 .kpi{padding:16px 18px;border-top:4px solid var(--turquesa);border-radius:var(--r-card)}
 .kpi.m{border-top-color:var(--morado-50)}.kpi.n{border-top-color:var(--naranjo)}.kpi.l{border-top-color:var(--lima)}
 .kpi .et{color:var(--texto-2);font-size:13.5px}
@@ -178,7 +203,10 @@ details ul{margin:6px 0 0;padding-left:18px}details li{margin-bottom:4px}
 .tabla th{background:var(--morado);text-align:left;font-weight:500;padding:9px 12px}
 .tabla td{padding:8px 12px;border-top:1px solid var(--borde);background:var(--card);vertical-align:top}
 .tabla td.c,.tabla th.c{text-align:right}
-.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;margin-top:22px}
+.barra{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.barra .bk{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.barra .bk span{color:var(--texto-2)}
+.barra .bb{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.barra .bb i{display:block;height:100%;border-radius:5px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px;margin-top:22px}
 .dos h3{font-size:16px;margin-bottom:4px}.scroll{overflow-x:auto}.nota{margin:0 0 10px;color:var(--texto-2);font-size:13px}
 .desp{border:1px solid var(--borde);border-radius:var(--r-icon);background:var(--card);margin-bottom:8px;color:#fff;font-size:13.5px}
 .desp summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:10px 12px;cursor:pointer;color:#fff}
@@ -191,7 +219,7 @@ details ul{margin:6px 0 0;padding-left:18px}details li{margin-bottom:4px}
 .hija span.s{color:var(--texto-2)}
 .desp.sala{margin-top:10px}.desp.sala>summary{padding:12px 14px}.desp.sala>summary b{font-size:16px}.desp.sala .n{margin-right:6px}
 .desp.sala>.cuerpo{padding:10px 12px 4px}.desp.fila{background:var(--card-2)}.desp.fila .ficha{border:0;background:transparent;padding:10px 0 0}
-.gh{font-size:17px;margin:28px 0 0}.grafs{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:10px}
+.gh{font-size:17px;margin:28px 0 0}.grafs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px;margin-top:10px}
 .graf{padding:14px 16px}.graf .gt{font-weight:500;font-size:14.5px}.graf .gt span{display:block;font-weight:300;font-size:12.5px;color:var(--texto-2)}
 .graf .gl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--texto-2);margin:8px 0 2px}.graf .gl i,.gtip i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.graf .gl b{color:#fff;font-weight:600}
 .graf .gp{position:relative}.graf svg{display:block;width:100%;height:auto}.graf .eje{fill:var(--indigo-25);font:400 10.5px 'Outfit',sans-serif}
@@ -206,6 +234,7 @@ details ul{margin:6px 0 0;padding-left:18px}details li{margin-bottom:4px}
   <h3 class="gh">Evolución</h3>
   <div class="filtro" id="graf-ctl"></div>
   <div class="grafs" id="grafs"></div>
+  <div class="dos" id="extra"></div>
   <div class="dos">
     <div><h3>Desarrollo y PR, por solicitud</h3><p class="nota">La sala «PR listo» cuenta solicitudes completas. Aquí está cada solicitud padre, y al desplegarla, sus PR con su SP y su tarea.</p><div id="t-pr"></div></div>
     <div><h3>Preguntas abiertas, por responsable</h3><p class="nota">Al desplegar, cada pregunta con el enlace a su hilo.</p><div id="t-preg"></div></div>
@@ -236,21 +265,75 @@ const pl = (x, uno, varios) => `${n(x)} ${x === 1 ? uno : varios}`;
 
 const pelotaSVG = '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.2" fill="#acd400"/><path d="M2 4.5 q5 2.5 10 0 M2 9.5 q5 -2.5 10 0" stroke="#160846" stroke-width="1" fill="none"/></svg>';
 
+const MOLDE = $('wrap').innerHTML;   // la página sin pintar: cada corte nuevo se pinta sobre una copia limpia
+const FINALES = ['en-produccion', 'no-factible', 'ruteada-fuera'];
+let filtro = null, rapido = null, sel = null, busca = '', qtxt = '', ventana = 30, grano = 'dia', pausa = false, masPelota = false;
+const salasAbiertas = new Set(), fichasAbiertas = new Set(), CAMARA = {};
+let GEN = 0, CORTA = null;
+const VIVO = { sb: null, ok: null, error: null, ocupado: false, conVersion: null, pie: null, nota: '' };
+const jk = k => /^[A-Z]+-\d+$/.test(k || '') ? `<a href="https://rflexio.atlassian.net/browse/${k}" target="_blank" rel="noopener">${k}</a>` : esc(k);
+const hora = iso => { if (!iso) return '—'; const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' }); return (iso.slice(0, 10) === hoy ? 'hoy' : 'el ' + f(iso)) + ' a las ' + iso.slice(11, 16); };
+const hace = ms => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 50 ? 'hace unos segundos' : s < 3600 ? `hace ${Math.round(s / 60)} min` : `hace ${Math.round(s / 3600)} h`; };
+function pintaVivo() {
+  const e = $('vivo-tx'), l = $('vivo-luz'); if (!e) return;
+  if (!VIVO.sb) { l.className = 'luz gris'; e.innerHTML = `Copia con el corte de <b>${hora(D.generado)}</b>. No se actualiza sola.`; return; }
+  if (VIVO.error) { l.className = 'luz ambar'; e.innerHTML = `Sin conexión con la caldera${VIVO.ok ? ' desde ' + hace(VIVO.ok).replace('hace ', 'hace ') : ''}. Se ve el corte de <b>${hora(D.generado)}</b>.`; return; }
+  l.className = 'luz'; e.innerHTML = `Al día · último cambio <b>${hora(D.generado)}</b>${VIVO.ok ? ' · comprobado ' + hace(VIVO.ok) : ''}${VIVO.nota ? ' · ' + VIVO.nota : ''}`;
+}
+function avisa(html) { const a = $('aviso'); a.innerHTML = '<button aria-label="Cerrar">✕</button>' + html; a.hidden = false; a.querySelector('button').onclick = () => { a.hidden = true; }; clearTimeout(avisa.t); avisa.t = setTimeout(() => { a.hidden = true; }, 15000); }
+/* un corte nuevo: se pinta de nuevo sin perder el filtro, la búsqueda, el zoom ni lo desplegado, y los sobres que cambiaron de sala viajan */
+function aplicar(nuevo) {
+  const antes = new Map(D.solicitudes.map(s => [s.nota, s.estado])), nom = e => (nuevo.salas.find(x => x.estado === e) || {}).nombre || e, cambios = [];
+  nuevo.solicitudes.forEach(s => { const e = antes.get(s.nota); if (e === undefined) cambios.push(`<b>${esc(s.item || s.cliente || 'Solicitud nueva')}</b> entró a ${esc(nom(s.estado))}`); else if (e !== s.estado) { s._viaje = e; cambios.push(`<b>${esc(s.item || s.cliente || 'Sin ítem')}</b> pasó de ${esc(nom(e))} a ${esc(nom(s.estado))}`); } });
+  const y = scrollY, ps = $('panel') ? $('panel').scrollTop : 0, foco = document.activeElement && document.activeElement.id === 'q', car = foco ? $('q').selectionStart : 0;
+  const abiertos = new Set([...document.querySelectorAll('#t-pr details[open], #t-preg details[open]')].map(d => d.dataset.k));
+  D = nuevo; if (sel && sel.type === 'req' && !D.solicitudes.some(s => s.nota === sel.id)) sel = null;
+  $('wrap').innerHTML = MOLDE; arrancar();
+  document.querySelectorAll('#t-pr details, #t-preg details').forEach(d => { if (abiertos.has(d.dataset.k)) d.open = true; });
+  if ($('panel')) $('panel').scrollTop = ps; scrollTo(0, y);
+  if (foco) { $('q').focus(); try { $('q').setSelectionRange(car, car); } catch (e) {} }
+  avisa(cambios.length ? cambios.slice(0, 4).join('<br>') + (cambios.length > 4 ? `<br>y ${cambios.length - 4} más` : '') : 'La caldera se actualizó: no cambió ninguna sala.');
+}
+async function comprobar(manual) {
+  if (!VIVO.sb || VIVO.ocupado) return; VIVO.ocupado = true; VIVO.nota = '';
+  if (manual && $('recarga')) $('recarga').textContent = 'Comprobando…';
+  try {
+    let gen = null;
+    if (VIVO.conVersion !== false) { const r = await VIVO.sb.rpc('caldera_version'); if (r.error) { if (VIVO.conVersion === null) VIVO.conVersion = false; else throw r.error; } else { VIVO.conVersion = true; gen = r.data && r.data.generado; } }
+    if (VIVO.conVersion === false || gen !== D.generado) { const r = await VIVO.sb.rpc('caldera_payload'); if (r.error) throw r.error; if (r.data && Array.isArray(r.data.solicitudes) && r.data.generado !== D.generado) aplicar(r.data); else if (manual) VIVO.nota = 'sin cambios'; }
+    else if (manual) VIVO.nota = 'sin cambios';
+    VIVO.ok = Date.now(); VIVO.error = null;
+  } catch (e) { VIVO.error = (e && e.message) || 'sin conexión'; }
+  VIVO.ocupado = false; if ($('recarga')) $('recarga').textContent = 'Recargar'; pintaVivo();
+}
+function vigila(sb) {
+  VIVO.sb = sb; VIVO.ok = Date.now(); pintaVivo();
+  /* con caldera_version() la pregunta es liviana y va cada minuto; sin ella se baja el corte completo, y por eso cada 5 */
+  let ultima = Date.now(); const cada = () => VIVO.conVersion === false ? 300000 : 60000;
+  setInterval(() => { if (!document.hidden && Date.now() - ultima >= cada() - 2000) { ultima = Date.now(); comprobar(false); } }, 15000);
+  setInterval(pintaVivo, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ultima > 30000) { ultima = Date.now(); comprobar(false); } });
+}
+
 function arrancar() {
-let filtro = null;
+const gen = ++GEN; if (CORTA) CORTA.abort(); CORTA = new AbortController(); const señal = CORTA.signal;
+const abierta = s => !FINALES.includes(s.estado);
+const RAPIDOS = { abiertas: ['Abiertas', abierta], camilo: ['Con la pelota en Camilo', s => abierta(s) && s.pelota.some(p => p.quien === 'Camilo')], plazo: ['Con plazo de cliente', s => abierta(s) && !!s.plazo_cliente], pr: ['Con PR listo para un dev', s => s.estado === 'pr-listo'] };
+const pasa = s => !rapido || RAPIDOS[rapido][1](s);
 
 function cabecera() {
   $('logo').innerHTML = LOGO;
   const l = $('logo').querySelector('svg'); if (l) { l.classList.add('logo'); l.removeAttribute('width'); l.removeAttribute('height'); l.setAttribute('aria-label', 'rFlex.io'); }
-  const ab = D.solicitudes.filter(s => !['en-produccion', 'no-factible', 'ruteada-fuera'].includes(s.estado));
-  const camilo = (D.pelota.find(p => p.quien === 'Camilo') || {}).solicitudes || 0;
-  const plazo = ab.filter(s => s.plazo_cliente).length;
-  $('corte').textContent = `Corte del ${f(D.hoy)}-${D.hoy.slice(0, 4)}, leído de las notas del repositorio.`;
+  const cta = k => D.solicitudes.filter(RAPIDOS[k][1]).length, ab = cta('abiertas');
+  const chip = (k, html) => `<button class="pill ${rapido === k ? 'on' : ''}" data-r="${k}" aria-pressed="${rapido === k}" title="Ver estas solicitudes en el panel">${html}</button>`;
+  $('corte').innerHTML = `<span class="vivo"><i class="luz" id="vivo-luz"></i><span id="vivo-tx"></span><button class="pill" id="recarga" title="Vuelve a pedir el corte" hidden>Recargar</button></span>`;
+  $('recarga').hidden = !VIVO.sb; $('recarga').onclick = () => comprobar(true); pintaVivo();
   $('resumen').innerHTML =
-    `<span class="pill"><b>${ab.length}</b> ${ab.length === 1 ? 'solicitud abierta' : 'solicitudes abiertas'}</span>` +
-    `<span class="pill">${pelotaSVG}<b>${camilo}</b> con la pelota en Camilo</span>` +
-    `<span class="pill"><span class="dot" style="background:var(--naranjo)"></span><b>${plazo}</b> con plazo de cliente</span>` +
-    `<span class="pill"><b>${D.indicadores['4_pr_que_esperan'].cantidad}</b> PR esperan a un dev</span>`;
+    chip('abiertas', `<b>${ab}</b> ${ab === 1 ? 'solicitud abierta' : 'solicitudes abiertas'}`) +
+    chip('camilo', `${pelotaSVG}<b>${cta('camilo')}</b> con la pelota en Camilo`) +
+    chip('plazo', `<span class="dot" style="background:var(--naranjo)"></span><b>${cta('plazo')}</b> con plazo de cliente`) +
+    chip('pr', `<b>${cta('pr')}</b> con PR listo para un dev`);
+  $('resumen').querySelectorAll('button').forEach(b => b.onclick = () => { rapido = rapido === b.dataset.r ? null : b.dataset.r; sel = null; cabecera(); pintaPanel(); });
   $('pie-fuente').textContent = `Generado el ${D.generado.replace('T', ' a las ')} · ${D.solicitudes.length} notas`;
 }
 
@@ -266,7 +349,7 @@ function ficha(s) {
   const jira = s.item ? `<a href="https://rflexio.atlassian.net/browse/${esc(s.item)}" target="_blank" rel="noopener">Jira</a>` : '';
   const i = s.intervenciones;
   return `<article class="ficha card" data-pel="${esc(s.pelota.map(p => p.quien).join('|'))}">
-    <div class="cab"><div><span class="item">${esc(s.item || 'Sin ítem')}</span> <span class="cli">· ${esc(s.cliente || 'Sin cliente')}</span></div>${pz}</div>
+    <div class="cab"><div><span class="item">${jk(s.item || 'Sin ítem')}</span> <span class="cli">· ${esc(s.cliente || 'Sin cliente')}</span></div>${pz}</div>
     <div class="tit">${esc(s.titulo)}</div>
     <div class="pel">${pel}</div>
     <div class="meta"><span>Recibida hace <b>${pl(s.dias_desde_recibida, 'día', 'días')}</b></span><span>Sin novedad hace <b>${pl(s.dias_sin_novedad, 'día', 'días')}</b></span><span>Próxima revisión <b>${f(s.proxima_revision)}</b></span></div>
@@ -278,26 +361,27 @@ function ficha(s) {
       ${ev.map(([t, x]) => `<li><b>${t}:</b> ${x.fecha ? f(x.fecha) + (x.dias != null ? ` (día ${x.dias})` : '') + ' — ' + esc(x.evidencia) : 'sin dato en la nota'}</li>`).join('')}
       <li><b>Camilo:</b> ${pl(i.directas, 'intervención directa', 'intervenciones directas')}, ${n(i.con_ok)} con su OK y ${pl(i.avisos_de_kamaji, 'aviso', 'avisos')} de Kamaji, en ${n(i.lineas)} líneas de Historia.</li>
     </ul></details>
-    <div class="links">${s.hilo_original ? `<a href="${esc(s.hilo_original)}" target="_blank" rel="noopener">Hilo de origen</a>` : ''}${s.hilo_isidora ? `<a href="${esc(s.hilo_isidora)}" target="_blank" rel="noopener">Hilo de Isidora</a>` : ''}${jira}</div>
+    <div class="links">${s.hilo_original ? `<a href="${esc(s.hilo_original)}" target="_blank" rel="noopener">Hilo de origen</a>` : ''}${s.hilo_isidora ? `<a href="${esc(s.hilo_isidora)}" target="_blank" rel="noopener">Hilo de Isidora</a>` : ''}${jira}${s.hilo_aviso ? `<a href="${esc(s.hilo_aviso)}" target="_blank" rel="noopener" title="El hilo de esta solicitud en la app Kamaji de Slack: ahí se responde «publica» o «insiste». Solo le abre a Camilo.">Responder a Kamaji</a>` : ''}</div>
   </article>`;
 }
 
-const salasAbiertas = new Set(), fichasAbiertas = new Set();
 function salas() {
   $('tira').innerHTML = D.salas.map(s => `<a class="pill ${s.cantidad ? 'on' : 'vacia'} ${s.tipo === 'lateral' ? 'lat' : ''}" ${s.cantidad ? `href="#${s.estado}" data-e="${s.estado}"` : ''}>${esc(s.nombre)} <b>${s.cantidad}</b></a>`).join('');
   $('tira').querySelectorAll('a[data-e]').forEach(a => a.onclick = () => { salasAbiertas.add(a.dataset.e); salas(); });
   $('filtro').innerHTML = '<span class="l">La pelota la tiene:</span>' +
     `<button class="pill ${filtro ? '' : 'act'}" data-q="">Todas</button>` +
-    D.pelota.map(p => `<button class="pill ${filtro === p.quien ? 'act' : ''}" data-q="${esc(p.quien)}">${esc(p.quien)} · ${p.solicitudes}</button>`).join('') +
+    D.pelota.filter((p, i) => masPelota || i < 8 || filtro === p.quien).map(p => `<button class="pill ${filtro === p.quien ? 'act' : ''}" data-q="${esc(p.quien)}">${esc(p.quien)} · ${p.solicitudes}</button>`).join('') +
+    (D.pelota.length > 8 ? `<button class="pill" data-mas="1">${masPelota ? 'Menos' : `Más (${D.pelota.length - 8})`}</button>` : '') +
     '<span class="l" style="margin-left:10px">Salas:</span><button class="pill" data-t="1">Abrir todas</button><button class="pill" data-t="0">Cerrar todas</button>';
   $('filtro').querySelectorAll('button[data-q]').forEach(b => b.onclick = () => { filtro = b.dataset.q || null; salas(); pintaPanel(); });
+  $('filtro').querySelectorAll('button[data-mas]').forEach(b => b.onclick = () => { masPelota = !masPelota; salas(); });
   $('filtro').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { salasAbiertas.clear(); fichasAbiertas.clear(); if (b.dataset.t === '1') D.salas.forEach(s => salasAbiertas.add(s.estado)); salas(); });
   const html = D.salas.filter(s => s.cantidad).map(sala => {
     const lista = D.solicitudes.filter(s => s.estado === sala.estado && (!filtro || s.pelota.some(p => p.quien === filtro)))
       .sort((a, b) => (a.plazo_cliente ? 0 : 1) - (b.plazo_cliente ? 0 : 1) || b.dias_desde_recibida - a.dias_desde_recibida);
     if (!lista.length) return '';
     return `<details class="desp sala ${sala.tipo === 'lateral' ? 'lat' : ''}" id="${sala.estado}" data-sala="${sala.estado}" ${salasAbiertas.has(sala.estado) ? 'open' : ''}><summary><span class="k"><span class="n">${lista.length}</span> <b>${esc(sala.nombre)}</b><span class="ti">${esc(lista.map(s => s.item || s.cliente || 'Sin ítem').join(' · '))}</span></span><span></span><span class="der">La avanza<br><b>${esc(sala.avanza)}</b></span></summary><div class="cuerpo">${lista.map(s =>
-      `<details class="desp fila" data-ficha="${esc(s.nota)}" ${fichasAbiertas.has(s.nota) ? 'open' : ''}><summary><span class="k"><b>${esc(s.item || 'Sin ítem')}</b> · ${esc(s.cliente || 'Sin cliente')}<span class="ti">${esc(s.titulo)}</span></span>${s.plazo_cliente ? `<span class="pill plazo">Plazo ${f(s.plazo_cliente)}</span>` : '<span></span>'}<span class="der">Espera a<br><b>${esc(s.pelota.map(p => p.quien).join(', ') || 'nadie')}</b></span></summary><div class="cuerpo">${ficha(s)}</div></details>`).join('')}</div></details>`;
+      `<details class="desp fila" data-ficha="${esc(s.nota)}" ${fichasAbiertas.has(s.nota) ? 'open' : ''}><summary><span class="k"><b>${jk(s.item || 'Sin ítem')}</b> · ${esc(s.cliente || 'Sin cliente')}<span class="ti">${esc(s.titulo)}</span></span>${s.plazo_cliente ? `<span class="pill plazo">Plazo ${f(s.plazo_cliente)}</span>` : '<span></span>'}<span class="der">Espera a<br><b>${esc(s.pelota.map(p => p.quien).join(', ') || 'nadie')}</b></span></summary><div class="cuerpo">${ficha(s)}</div></details>`).join('')}</div></details>`;
   }).join('');
   $('salas').innerHTML = html || '<p class="nada">Ninguna solicitud con ese filtro.</p>';
   $('salas').querySelectorAll('details[data-sala]').forEach(d => d.addEventListener('toggle', () => d.open ? salasAbiertas.add(d.dataset.sala) : salasAbiertas.delete(d.dataset.sala)));
@@ -308,36 +392,40 @@ const abreSala = e => { salasAbiertas.add(e); salas(); const d = document.getEle
 
 function indicadores() {
   const I = D.indicadores, a = I['1_primera_respuesta'], b = I['2_factibilidad_y_estimacion'], c = I['3_preguntas_pendientes'], d = I['4_pr_que_esperan'], e = I['5_intervenciones_de_camilo'], g = I['6_spikes_sin_partir'];
+  const h0 = (D.historial || [])[0] || {}, base = (col, u) => h0[col] !== undefined && h0[col] !== '' ? `Primera medición, del ${f(h0.fecha)}: <b>${n(+h0[col])} ${u}</b>.` : 'Sin medición anterior.';
+  const listas = D.solicitudes.filter(s => s.estado === 'pr-listo'), prListas = listas.reduce((a, s) => a + s.prs.length, 0);
   const k = (cls, et, v, u, det, lb) => `<div class="kpi card ${cls}"><div class="et">${et}</div><div class="v num">${v}<small>${u}</small></div><div class="d">${det}</div><div class="lb">${lb}</div></div>`;
   $('kpis').innerHTML =
-    k('', '1 · Primera respuesta en el hilo de origen', n(a.mediana), 'días, mediana', `${a.con_dato} de ${D.solicitudes.length} notas con dato. La más lenta, ${n(a.maximo)} días.`, 'Sin línea base: Jira no guarda esta fecha.') +
-    k('', '2 · Factibilidad y estimación', n(b.mediana_desde_levantada_a_isidora), 'día, mediana', `Desde que se levanta a Isidora. ${n(b.mediana_desde_recibida)} días desde que llega la solicitud. ${b.con_estimacion} de ${b.solicitudes} con estimación, ${b.publicadas} publicadas en su hilo.`, `Línea base: <b>${n(b.linea_base.valor)} días</b> entre crear y cerrar la spike en Jira.`) +
-    k('n', '3 · Preguntas pendientes', n(c.abiertas), 'abiertas', `La más antigua lleva ${pl(c.mas_antigua, 'día hábil', 'días hábiles')}; mediana de las abiertas, ${n(c.mediana_abiertas)}. Las respondidas tardaron ${n(c.mediana_respondidas)} (mediana de ${c.respondidas_con_fecha} con fecha).`, 'Sin línea base. Detalle por responsable abajo.') +
-    k('m', '4 · PR que esperan a un dev', n(d.cantidad), 'PR', `Edad mediana ${pl(d.mediana, 'día hábil', 'días hábiles')}; el más antiguo, ${n(d.maxima)}.`, 'Sin línea base: antes de Kamaji no se entregaban PR desde la investigación.') +
-    k('m', '5 · Intervenciones de Camilo por solicitud', n(e.mediana_directas), 'directas, mediana', `${n(e.mediana_con_su_ok)} más con su OK por solicitud. En total: ${n(e.total_directas)} directas, ${n(e.total_con_su_ok)} con su OK y ${n(e.total_avisos_de_kamaji)} avisos de Kamaji.`, `Sin línea base. ${n(e.total_lineas_del_equipo_solas)} líneas de Historia las escribió el equipo sin Camilo.`) +
-    (g ? k('l', '6 · Spikes de PBP sin partir', n(g.sin_partir), 'spikes', `Edad mediana ${n(g.edad_mediana)} días; la más antigua, ${n(g.edad_maxima)}. Foto de Jira del ${f(g.foto_tomada)}.`, `Línea base del ${f(g.linea_base.medida)}: <b>${g.linea_base.sin_partir} spikes</b>, con <b>${g.linea_base.edad_mediana} días</b>.`) : '');
+    k('', 'Primera respuesta en el hilo de origen', n(a.mediana), 'días, mediana', `Días entre que llega la solicitud y la primera respuesta del equipo. ${a.con_dato} de ${D.solicitudes.length} notas con dato; la más lenta, ${n(a.maximo)} días.`, base('primera_respuesta_mediana', 'días')) +
+    k('', 'Factibilidad y estimación', n(b.mediana_desde_levantada_a_isidora), 'día, mediana', `Desde que se levanta a Isidora. ${n(b.mediana_desde_recibida)} días desde que llega la solicitud. ${b.con_estimacion} de ${b.solicitudes} con estimación, ${b.publicadas} publicadas en su hilo.`, `Línea base: <b>${n(b.linea_base.valor)} días</b> entre crear y cerrar la spike en Jira.`) +
+    k('n', 'Preguntas pendientes', n(c.abiertas), 'abiertas hoy', `La más antigua lleva ${pl(c.mas_antigua, 'día hábil', 'días hábiles')}; mediana de las abiertas, ${n(c.mediana_abiertas)}. Las respondidas tardaron ${n(c.mediana_respondidas)} (mediana de ${c.respondidas_con_fecha} con fecha).`, base('preguntas_abiertas', 'abiertas') + ' Detalle por responsable abajo.') +
+    k('m', 'Solicitudes con PR listo para un dev', n(listas.length), listas.length === 1 ? 'solicitud' : 'solicitudes', `Completas y esperando que un dev las tome${prListas ? ', con ' + pl(prListas, 'PR', 'PR') : ''}. Además, ${pl(d.cantidad, 'PR suelto', 'PR sueltos')} de solicitudes que siguen en desarrollo; el más antiguo espera ${pl(d.maxima, 'día hábil', 'días hábiles')}.`, 'Sin línea base: antes de Kamaji no se entregaban PR desde la investigación.') +
+    k('m', 'Veces que Camilo interviene en una solicitud', n(e.mediana_directas), 'veces, mediana', `Cuántas veces tuvo que actuar Camilo directamente en cada solicitud, contando desde que llegó hasta hoy. Además, ${n(e.mediana_con_su_ok)} veces bastó su OK. Sumando todas las notas: ${n(e.total_directas)} directas, ${n(e.total_con_su_ok)} con su OK y ${n(e.total_avisos_de_kamaji)} avisos de Kamaji.`, base('intervenciones_directas_mediana', 'veces') + ' La meta es que baje.') +
+    (g ? k('l', 'Spikes de PBP sin partir', n(g.sin_partir), 'spikes', `Edad mediana ${n(g.edad_mediana)} días; la más antigua, ${n(g.edad_maxima)}. Foto de Jira del ${f(g.foto_tomada)}.`, `Línea base del ${f(g.linea_base.medida)}: <b>${g.linea_base.sin_partir} spikes</b>, con <b>${g.linea_base.edad_mediana} días</b>.`) : '');
   const nomSala = e => (D.salas.find(x => x.estado === e) || {}).nombre || e;
-  const enlaces = s => `<div class="links">${s.hilo_original ? `<a href="${esc(s.hilo_original)}" target="_blank" rel="noopener">Hilo de origen</a>` : ''}${s.hilo_isidora ? `<a href="${esc(s.hilo_isidora)}" target="_blank" rel="noopener">Hilo de Isidora</a>` : ''}${s.item ? `<a href="https://rflexio.atlassian.net/browse/${esc(s.item)}" target="_blank" rel="noopener">Jira</a>` : ''}</div>`;
+  const enlaces = s => `<div class="links">${s.hilo_original ? `<a href="${esc(s.hilo_original)}" target="_blank" rel="noopener">Hilo de origen</a>` : ''}${s.hilo_isidora ? `<a href="${esc(s.hilo_isidora)}" target="_blank" rel="noopener">Hilo de Isidora</a>` : ''}${s.item ? `<a href="https://rflexio.atlassian.net/browse/${esc(s.item)}" target="_blank" rel="noopener">Jira</a>` : ''}${s.hilo_aviso ? `<a href="${esc(s.hilo_aviso)}" target="_blank" rel="noopener" title="El hilo de esta solicitud en la app Kamaji de Slack. Solo le abre a Camilo.">Responder a Kamaji</a>` : ''}</div>`;
   const edad = s => Math.max(-1, ...s.prs.map(p => p.dias_habiles ?? -1));
   const padres = D.solicitudes.filter(s => s.prs.length || ['en-desarrollo', 'pr-listo', 'con-dev'].includes(s.estado))
     .sort((x, y) => (y.estado === 'pr-listo') - (x.estado === 'pr-listo') || edad(y) - edad(x));
   $('t-pr').innerHTML = padres.map(s => {
     const conPR = new Set(s.prs.map(p => p.tarea).filter(Boolean)), sin = s.historias.filter(k => !conPR.has(k)), mx = edad(s);
-    return `<details class="desp"><summary><span class="k"><b>${esc(s.item || 'Sin ítem')}</b> · ${esc(s.cliente || 'Sin cliente')}<span class="ti">${esc(s.titulo)}</span></span><span class="pill ${s.estado === 'pr-listo' ? 'lista' : ''}">${esc(nomSala(s.estado))}</span><span class="der"><b>${s.prs.length} PR</b>${s.historias.length ? `<br>${conPR.size} de ${s.historias.length} tareas` : ''}${mx >= 0 ? `<br>hasta ${pl(mx, 'día hábil', 'días hábiles')}` : ''}</span></summary><div class="cuerpo">
+    return `<details class="desp" data-k="${esc(s.nota)}"><summary><span class="k"><b>${jk(s.item || 'Sin ítem')}</b> · ${esc(s.cliente || 'Sin cliente')}<span class="ti">${esc(s.titulo)}</span></span><span class="pill ${s.estado === 'pr-listo' ? 'lista' : ''}">${esc(nomSala(s.estado))}</span><span class="der"><b>${s.prs.length} PR</b>${s.historias.length ? `<br>${conPR.size} de ${s.historias.length} tareas` : ''}${mx >= 0 ? `<br>hasta ${pl(mx, 'día hábil', 'días hábiles')}` : ''}</span></summary><div class="cuerpo">
       ${s.prs.map(p => `<div class="hija"><span>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.pr)}</a>` : esc(p.pr)}${p.sp ? ' · ' + esc(p.sp) + (p.sp_inferida ? ' (según la Historia)' : '') : ' · SP sin identificar'}${p.tarea ? ` · <a href="https://rflexio.atlassian.net/browse/${esc(p.tarea)}" target="_blank" rel="noopener">${esc(p.tarea)}</a>` : ''}</span><span class="num s">desde el ${f(p.desde)} · ${p.dias_habiles == null ? 'sin fecha' : pl(p.dias_habiles, 'día hábil', 'días hábiles')}</span></div>`).join('') || '<p>Sin PR todavía.</p>'}
-      ${sin.length ? `<p>Tareas sin PR anotado: ${sin.map(esc).join(', ')}.</p>` : ''}${s.sp_desarrollo.length ? `<p>SP de desarrollo: ${s.sp_desarrollo.map(esc).join(', ')}.</p>` : ''}
+      ${sin.length ? `<p>Tareas sin PR anotado: ${sin.map(jk).join(', ')}.</p>` : ''}${s.sp_desarrollo.length ? `<p>SP de desarrollo: ${s.sp_desarrollo.map(jk).join(', ')}.</p>` : ''}
       <p>Dev: ${esc(s.dev_handoff || 'sin asignar')}. Espera a ${esc(s.pelota.map(p => p.quien).join(', ') || 'nadie')}.</p>${enlaces(s)}</div></details>`; }).join('');
   $('t-preg').innerHTML = c.por_responsable.filter(r => r.abiertas).map(r => {
     const qs = []; D.solicitudes.forEach(s => s.preguntas.forEach(q => { if (q.abierta && q.responsable === r.responsable) qs.push({ s, q }); }));
     qs.sort((x, y) => (y.q.dias_habiles ?? 0) - (x.q.dias_habiles ?? 0));
-    return `<details class="desp"><summary><span class="k"><b>${esc(r.responsable)}</b><span class="ti">${esc(r.en.join(', '))}</span></span><span class="pill">${pl(r.abiertas, 'abierta', 'abiertas')}</span><span class="der"><b>${pl(r.mas_antigua_dias_habiles, 'día hábil', 'días hábiles')}</b><br>la más antigua${r.respondidas ? `<br>${pl(r.respondidas, 'respondida', 'respondidas')}` : ''}</span></summary><div class="cuerpo">
-      ${qs.map(({ s, q }) => `<div class="preg"><b>${esc(s.item || 'Sin ítem')} · ${esc(s.cliente || 'Sin cliente')}</b> · pregunta ${esc(q.num)} · ${pl(q.dias_habiles, 'día hábil', 'días hábiles')} · ${q.recordatorio ? 'recordada el ' + f(q.recordatorio) : 'sin recordatorio'}${q.responsable_detalle !== q.responsable ? `<br><span style="color:var(--texto-2)">${esc(q.responsable_detalle)}</span>` : ''}<div class="tx">${esc(q.texto)}</div><div class="links">${q.hilo ? `<a href="${esc(q.hilo)}" target="_blank" rel="noopener">Ir a la pregunta</a>` : ''}</div>${enlaces(s)}</div>`).join('')}</div></details>`; }).join('') || '<p class="nota">No hay preguntas abiertas.</p>';
-  $('avisos').innerHTML = !D.avisos ? '' : `<details><summary>${D.avisos.length} avisos sobre las notas, para la sesión principal</summary><ul>${D.avisos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>`;
+    return `<details class="desp" data-k="${esc(r.responsable)}"><summary><span class="k"><b>${esc(r.responsable)}</b><span class="ti">${esc(r.en.join(', '))}</span></span><span class="pill">${pl(r.abiertas, 'abierta', 'abiertas')}</span><span class="der"><b>${pl(r.mas_antigua_dias_habiles, 'día hábil', 'días hábiles')}</b><br>la más antigua${r.respondidas ? `<br>${pl(r.respondidas, 'respondida', 'respondidas')}` : ''}</span></summary><div class="cuerpo">
+      ${qs.map(({ s, q }) => `<div class="preg"><b>${jk(s.item || 'Sin ítem')} · ${esc(s.cliente || 'Sin cliente')}</b> · pregunta ${esc(q.num)} · ${pl(q.dias_habiles, 'día hábil', 'días hábiles')} · ${q.recordatorio ? 'recordada el ' + f(q.recordatorio) : 'sin recordatorio'}${q.responsable_detalle !== q.responsable ? `<br><span style="color:var(--texto-2)">${esc(q.responsable_detalle)}</span>` : ''}<div class="tx">${esc(q.texto)}</div><div class="links">${q.hilo ? `<a href="${esc(q.hilo)}" target="_blank" rel="noopener">Ir a la pregunta</a>` : ''}</div>${enlaces(s)}</div>`).join('')}</div></details>`; }).join('') || '<p class="nota">No hay preguntas abiertas.</p>';
+  /* los avisos sobre las notas son para la sesión que las mantiene: salen en la consola del script, no en la página */
+  const mv = (D.movimientos && D.movimientos.length ? D.movimientos.map(m => ({ k: m.item || m.cliente || 'Solicitud', de: m.de, a: m.a, t: hora(m.cuando) })) : D.solicitudes.filter(s => s.movio && s.movio.de !== s.estado).map(s => ({ k: s.item || s.cliente || 'Solicitud', de: s.movio.de, a: s.estado, t: 'desde el corte del ' + f(s.movio.desde) }))).slice(0, 15);
+  $('mov').hidden = !mv.length; $('mov').innerHTML = `<summary>Últimos movimientos (${mv.length})</summary><ul>${mv.map(m => `<li><b>${jk(m.k)}</b> ${m.de ? 'pasó de ' + esc(nomSala(m.de)) + ' a ' : 'entró a '}${esc(nomSala(m.a))} · ${esc(m.t)}</li>`).join('')}</ul>`;
 }
 
 cabecera(); salas(); indicadores();
 /* ---------- La sala de calderas, isométrica 2:1 en pixel art (personajes propios) ---------- */
-let sel = null, busca = '', pintaPanel = () => {}, enfocaSol = () => {};
+let pintaPanel = () => {}, enfocaSol = () => {};
 const plano = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitante, s.sp_investigacion, ...s.aliases, ...s.historias, ...(s.sp_desarrollo || []), ...s.pelota.map(p => p.quien)].join(' ')).includes(q);
 (function () {
@@ -366,9 +454,11 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
   const COL = ['#ff9ec7', '#9be37a', '#ffd166', '#7cc6ff', '#f08a4b', '#4fd1c5', '#e7e070', '#c9a0ff', '#ff6a55', '#8fe3b0', '#ffb3a0', '#a0c4ff'];
   const reqs = D.solicitudes.map((s, i) => ({ s, col: COL[i % COL.length] }));
   const enSala = e => reqs.filter(r => r.s.estado === e);
-  const movidas = reqs.filter(q => q.s.movio && q.s.movio.de && q.s.movio.de !== q.s.estado);
+  const movidas = reqs.filter(q => q.s.movio && q.s.movio.de && q.s.movio.de !== q.s.estado && rooms[q.s.movio.de]);
   const repiteViajes = () => movidas.forEach((q, i) => { q.viaje = { de: q.s.movio.de, t: -.4 - i * .5 }; });
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) repiteViajes();
+  /* al abrir se repiten los movimientos desde el corte anterior; después, solo viaja lo que cambió en el corte que acaba de llegar */
+  if (!reduce) { if (gen === 1) repiteViajes(); else reqs.filter(q => q.s._viaje && rooms[q.s._viaje]).forEach((q, i) => { q.viaje = { de: q.s._viaje, t: -.4 - i * .5 }; delete q.s._viaje; }); }
+  const nListo = enSala('pr-listo').length;
   const I = D.indicadores, abiertas = I._abiertas, conPlazo = D.solicitudes.filter(s => s.plazo_cliente);
   const AG = [
     { id: 'acarreador', n: 'Acarreador', c: '#be99d3', casa: 'nueva', dx: -1.2, d: 'Baja el adjunto de cada post y registra la entrada.' },
@@ -378,7 +468,7 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
     { id: 'emisario', n: 'Emisario', c: '#ff8031', casa: 'preguntas-pendientes', ruta: ['preguntas-pendientes', 'en-isidora', { ix: 10.65, iy: 6.0, z: 0, pasa: true }, { ix: 10.65, iy: 5.05, z: 5, pasa: true }, { ix: 10.65, iy: 4.4, z: 10, pasa: true }, { ix: 12.5, iy: 4.3, z: 10, dice: 'Novedades para Kamaji' }, { ix: 10.65, iy: 4.4, z: 10, pasa: true }, { ix: 10.65, iy: 5.05, z: 5, pasa: true }, { ix: 10.65, iy: 6.0, z: 0, pasa: true }], d: 'Lleva las preguntas de Isidora al hilo de origen y devuelve las respuestas.',
       dice: { 'preguntas-pendientes': `${I['3_preguntas_pendientes'].abiertas} preguntas abiertas`, 'en-isidora': 'Respuestas para Isidora' } },
     { id: 'enlazador', n: 'Enlazador', c: '#acd400', casa: 'en-desarrollo', ruta: ['en-desarrollo', 'pr-listo'], d: 'Relaciona en Jira cada SP de Isidora con su ítem.',
-      dice: { 'en-desarrollo': 'Cada SP con su ítem', 'pr-listo': `${I['4_pr_que_esperan'].cantidad} PR esperan a un dev` } },
+      dice: { 'en-desarrollo': 'Cada SP con su ítem', 'pr-listo': `${nListo} con PR listo para un dev` } },
     { id: 'vocero', n: 'Vocero', c: '#40ddd4', casa: 'en-produccion', d: 'Responde «¿en qué va?» y avisa la llegada a producción.' }
   ];
   const punto = (e, dx = 0) => ({ ix: rooms[e].ix + rooms[e].w - 0.45 + dx, iy: rooms[e].iy + 0.6 });
@@ -388,7 +478,7 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
   });
   const frases = [`${abiertas} solicitudes en la caldera`, `${(D.pelota.find(p => p.quien === 'Camilo') || {}).solicitudes || 0} esperan a Camilo`]
     .concat(conPlazo.map(s => `${s.cliente}: plazo ${f(s.plazo_cliente)}`)).concat(movidas.length ? [`${movidas.length} ${movidas.length === 1 ? 'cambió' : 'cambiaron'} de sala`] : []);
-  let hits = [], pausa = false, T = 0, ultimo = performance.now();
+  let hits = [], T = 0, ultimo = performance.now();
   const puffs = [], CAL = iso(3.3, 3.9), KAM = iso(10.4, 2.4, 10);
   const TABLON = ['#a8623a', '#9c5932', '#b06a40', '#96552f'];
 
@@ -475,7 +565,7 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
       case 'en-isidora': case 'en-desarrollo': R(x - 10, y - 20, 20, 15, '#2a2240'); R(x - 9, y - 19, 18, 13, brillo ? '#8b72c9' : '#7a63b6'); R(x - 6, y - 16, 3, 2, '#efe6ff'); R(x + 3, y - 16, 3, 2, '#efe6ff'); R(x - 5, y - 11, 4 + (Math.floor(t * 4) % 3) * 3, 1, '#efe6ff'); R(x - 2, y - 5, 4, 5, '#2a2240'); break;
       case 'preguntas-pendientes': R(x - 10, y - 20, 20, 16, '#6b4526'); R(x - 9, y - 19, 18, 14, '#fff4ec'); for (let i = 0; i < 3; i++) { const a = x - 7 + i * 6; R(a, y - 17, 3, 1, '#ff8031'); R(a + 2, y - 16, 1, 3, '#ff8031'); R(a + 1, y - 13, 1, 2, '#ff8031'); R(a + 1, y - 9, 1, 1, '#ff8031'); } R(x - 1, y - 4, 2, 4, '#6b4526'); break;
       case 'investigacion-cerrada': R(x - 8, y - 10, 13, 10, '#fff4ec'); for (let i = 0; i < 3; i++) R(x - 6, y - 8 + i * 3, 8, 1, '#9687c6'); disc(x + 6, y - 3, 4, '#acd400'); R(x + 4, y - 3, 2, 2, '#160846'); R(x + 6, y - 2, 1, 1, '#160846'); R(x + 7, y - 5, 1, 3, '#160846'); break;
-      case 'pr-listo': { const nPR = Math.min(I['4_pr_que_esperan'].cantidad, 10); for (let i = 0; i < nPR; i++) { const a = x - 10 + (i % 5) * 4, b = y - 8 - Math.floor(i / 5) * 8; R(a, b, 3, 7, '#fff4ec'); R(a, b, 3, 2, '#00d2c6'); } break; }
+      case 'pr-listo': { const nPR = Math.min(enSala('pr-listo').reduce((a, q) => a + Math.max(1, q.s.prs.length), 0), 10); for (let i = 0; i < nPR; i++) { const a = x - 10 + (i % 5) * 4, b = y - 8 - Math.floor(i / 5) * 8; R(a, b, 3, 7, '#fff4ec'); R(a, b, 3, 2, '#00d2c6'); } break; }
       case 'con-dev': R(x - 9, y - 14, 12, 10, '#141a1e'); R(x - 8, y - 13, 10, 8, '#40ddd4'); R(x - 4, y - 4, 2, 4, '#141a1e'); persona(x + 12, y + 6, '#5672b8', '#2a1c16'); break;
       case 'en-produccion': R(x - 8, y - 22, 2, 22, '#c9933a'); R(x - 6, y - 22, 11, 7, '#acd400'); disc(x + 6, y - 5, 4, Math.floor(t * 2) % 2 ? '#acd400' : '#6f8a00'); break;
       case 'requiere-decision-po': persona(x + 14, y + 4, '#7e33a7', '#2a1c16'); R(x - 5, y - 12, 9, 12, '#fff4ec'); R(x - 1, y - 10, 2, 5, '#ff8031'); R(x - 1, y - 4, 2, 2, '#ff8031'); break;
@@ -484,7 +574,7 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
     }
   }
   function sobre(x, y, r, t) {
-    const calza = busca && coincide(r.s, busca), on = (sel && sel.type === 'req' && sel.id === r.s.nota) || calza, tenue = (filtro && !r.s.pelota.some(p => p.quien === filtro)) || (busca && !calza);
+    const calza = busca && coincide(r.s, busca), on = (sel && sel.type === 'req' && sel.id === r.s.nota) || calza, tenue = (filtro && !r.s.pelota.some(p => p.quien === filtro)) || (busca && !calza) || !pasa(r.s);
     if (on && !reduce) y -= Math.floor(t * 4) % 2;
     ctx.globalAlpha = tenue ? .28 : 1;
     if (calza) { const pu = 2 + (reduce ? 0 : Math.floor(t * 3) % 2); R(x - 1 - pu, y - 1 - pu, 15 + pu * 2, 11 + pu * 2, '#00d2c6'); }
@@ -496,7 +586,7 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
   }
   function brasa(a, t) {
     const s = 2, ox = Math.round(a.x) - 9, oy = Math.round(a.y) - 22, anda = a.estado === 'anda';
-    const bob = anda ? Math.floor(t * 8) % 2 : (a.activa ? Math.floor(t * 3 + a.ix) % 2 : 0), fl = Math.floor(t * 7 + a.ix) % 2;
+    const bob = anda ? Math.floor(t * 8) % 2 : 0, fl = anda ? Math.floor(t * 7 + a.ix) % 2 : 0; /* quieto salvo cuando lleva un sobre */
     const P = (x, y, w, h, c, b = bob) => R(ox + x * s, oy + y * s - b, w * s, h * s, c);
     if (sel && sel.type === 'agent' && sel.id === a.id) R(ox + 1, oy + 23, 16, 2, '#ffffff');
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(ox + 3, oy + 21, 12, 2);
@@ -511,7 +601,7 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
   }
   function kamaji(t) {
     /* Kamaji: una persona que opera la caldera, con diseño propio */
-    const x = Math.round(KAM.x), y = Math.round(KAM.y), sw = reduce ? 0 : Math.round(Math.sin(t * 2) * 2), piel = '#e2b48c', pp = ((t % 4.5) < .14);
+    const x = Math.round(KAM.x), y = Math.round(KAM.y), sw = 0, piel = '#e2b48c', pp = ((t % 4.5) < .14);
     ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.fillRect(x - 13, y - 1, 27, 3);
     if (sel && sel.type === 'kam') R(x - 14, y + 3, 28, 2, '#ffffff');
     R(x + 18, y - 24, 3, 24, '#5d6465'); R(x + 16, y - 2, 7, 3, '#3a2a22'); R(x + 17, y - 27 + sw, 8, 3, '#7d8384'); disc(x + 25, y - 26 + sw, 3, '#c2412b');
@@ -536,7 +626,7 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
     } else { a.espera -= dt; if (a.espera <= 0) { a.i = (a.i + 1) % a.ruta.length; a.estado = 'anda'; a.bur = ''; } }
   }
   /* ---------- cámara: zoom y desplazamiento ---------- */
-  const cam = { z: 1, x: W / 2, y: H / 2 }, dst = { z: 1, x: W / 2, y: H / 2 };
+  const cam = CAMARA.cam || (CAMARA.cam = { z: 1, x: W / 2, y: H / 2 }), dst = CAMARA.dst || (CAMARA.dst = { z: 1, x: W / 2, y: H / 2 });
   const limita = c => { c.z = Math.max(1, Math.min(4, c.z)); const mx = W / 2 / c.z, my = H / 2 / c.z; c.x = Math.max(mx, Math.min(W - mx, c.x)); c.y = Math.max(my, Math.min(H - my, c.y)); };
   const aPant = (x, y) => ({ x: (x - cam.x) * cam.z + W / 2, y: (y - cam.y) * cam.z + H / 2 });
   const aMundo = (x, y) => ({ x: (x - W / 2) / cam.z + cam.x, y: (y - H / 2) / cam.z + cam.y });
@@ -586,21 +676,22 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
     const volver = '<button class="pill volver">← Todas las solicitudes</button>';
     if (sel && sel.type === 'req') { h = volver + ficha(D.solicitudes.find(s => s.nota === sel.id)); }
     else if (sel && sel.type === 'agent') { const a = AG.find(x => x.id === sel.id); h = volver + `<h3>Susuwatari ${esc(a.n)}</h3><p>${esc(a.d)}</p><p>${a.activa ? 'Tiene trabajo en ' + esc((a.ruta || [a.casa]).filter(e => typeof e === 'string' && enSala(e).length).map(e => sala[e].nombre).join(' y ')) + '.' : 'Descansa: su sala está vacía.'}</p>`; }
-    else if (sel && sel.type === 'kam') { h = volver + `<h3>Kamaji</h3><p>Opera la caldera: recibe cada ficha, busca la nota y decide qué susuwatari se levanta. Corre en la pasada diaria de las 9:30 y cada vez que alguien responde en un hilo.</p><p>Hoy: ${frases.map(esc).join(' · ')}.</p>`; }
-    else if (sel && sel.type === 'cal') { h = volver + `<h3>La caldera</h3><p>El carbón es la información: tickets, documentos y datos. Lo que mide hoy:</p><p>${[`Primera respuesta: ${n(I['1_primera_respuesta'].mediana)} días`, `Estimación: ${n(I['2_factibilidad_y_estimacion'].mediana_desde_levantada_a_isidora)} día desde Isidora`, `${I['3_preguntas_pendientes'].abiertas} preguntas abiertas`, `${I['4_pr_que_esperan'].cantidad} PR esperan a un dev`, `${n(I['5_intervenciones_de_camilo'].mediana_directas)} intervenciones de Camilo por solicitud`, I['6_spikes_sin_partir'] ? `${I['6_spikes_sin_partir'].sin_partir} spikes sin partir` : ''].filter(Boolean).map(esc).join('<br>')}</p><p><a href="#indicadores">Ver los indicadores</a></p>`; }
+    else if (sel && sel.type === 'kam') { h = volver + `<h3>Kamaji</h3><p>Opera la caldera: recibe cada ficha, busca la nota y decide qué susuwatari se levanta. Se levanta con cada ficha: una respuesta en un hilo, un post nuevo, un cambio en Jira, una revisión vencida, una orden de Camilo y la pasada diaria de las 9:00.</p><p>Hoy: ${frases.map(esc).join(' · ')}.</p>`; }
+    else if (sel && sel.type === 'cal') { h = volver + `<h3>La caldera</h3><p>El carbón es la información: tickets, documentos y datos. Lo que mide hoy:</p><p>${[`Primera respuesta: ${n(I['1_primera_respuesta'].mediana)} días`, `Estimación: ${n(I['2_factibilidad_y_estimacion'].mediana_desde_levantada_a_isidora)} día desde Isidora`, `${I['3_preguntas_pendientes'].abiertas} preguntas abiertas`, `${nListo} con PR listo para un dev`, `${n(I['5_intervenciones_de_camilo'].mediana_directas)} intervenciones de Camilo por solicitud`, I['6_spikes_sin_partir'] ? `${I['6_spikes_sin_partir'].sin_partir} spikes sin partir` : ''].filter(Boolean).map(esc).join('<br>')}</p><p><a href="#indicadores">Ver los indicadores</a></p>`; }
     else {
-      const base = sel && sel.type === 'room' ? D.solicitudes.filter(s => s.estado === sel.id) : D.solicitudes, lista = base.filter(s => coincide(s, busca));
-      h = (sel ? volver + `<h3>${esc(sala[sel.id].nombre)}</h3><p>La avanza: ${esc(sala[sel.id].avanza)}.</p>` : `<h3>Solicitudes${busca ? ' encontradas' : ''}</h3>`) +
+      const base = sel && sel.type === 'room' ? D.solicitudes.filter(s => s.estado === sel.id) : D.solicitudes, lista = base.filter(s => coincide(s, busca) && pasa(s));
+      h = (sel ? volver + `<h3>${esc(sala[sel.id].nombre)}</h3><p>La avanza: ${esc(sala[sel.id].avanza)}.</p>` : `<h3>${rapido ? esc(RAPIDOS[rapido][0]) + ' · ' + lista.length : 'Solicitudes' + (busca ? ' encontradas' : '')}${rapido ? '<button class="quita" data-quita="1">Quitar filtro</button>' : ''}</h3>`) +
         (lista.length ? lista.map(s => { const i = FLUJO.indexOf(s.estado), c = reqs.find(r => r.s === s).col, ten = filtro && !s.pelota.some(p => p.quien === filtro);
           return `<button class="sol ${ten ? 'tenue' : ''}" data-n="${esc(s.nota)}"><span class="t">${esc(s.item || 'Sin ítem')}${s.sp_investigacion ? ' · ' + esc(s.sp_investigacion) : ''} · ${esc(s.cliente || 'Sin cliente')}</span><span class="ti">${esc(s.titulo)}</span><span class="pips">${FLUJO.map((_, k) => `<i style="${i < 0 ? '' : k <= i ? 'background:' + c : ''}"></i>`).join('')}</span><span class="m">${esc(sala[s.estado].nombre)}${s.movio && s.movio.de && sala[s.movio.de] ? ' (venía de ' + esc(sala[s.movio.de].nombre) + ')' : s.movio && !s.movio.de ? ' (nueva)' : ''} · espera a ${esc(s.pelota.map(p => p.quien).join(', ') || 'nadie')}</span></button>`; }).join('') : `<p>${busca ? 'Nada calza con esa búsqueda.' : 'Sala vacía.'}</p>`);
     }
     P.innerHTML = h; P.scrollTop = 0;
     P.querySelectorAll('.volver').forEach(b => b.onclick = () => { sel = null; pintaPanel(); });
+    P.querySelectorAll('[data-quita]').forEach(b => b.onclick = () => { rapido = null; cabecera(); pintaPanel(); });
     P.querySelectorAll('button.sol').forEach(b => b.onclick = () => { sel = { type: 'req', id: b.dataset.n }; pintaPanel(); enfocaSol(b.dataset.n); });
   };
   /* buscador: filtra la lista, enciende los sobres y lleva la cámara a su sala */
   $('q').addEventListener('input', ev => {
-    busca = plano(ev.target.value.trim()); const m = D.solicitudes.filter(s => coincide(s, busca));
+    qtxt = ev.target.value; busca = plano(qtxt.trim()); const m = D.solicitudes.filter(s => coincide(s, busca));
     $('q-n').textContent = busca ? `${m.length} de ${D.solicitudes.length}` : ''; sel = null; pintaPanel();
     const est = [...new Set(m.map(s => s.estado))]; if (busca && est.length === 1) enfoca(est[0], m.length === 1 ? 2.8 : 2.3, false); else verTodo();
   });
@@ -619,7 +710,7 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
     const h = bajo(p.x, p.y); cv.style.cursor = h ? 'pointer' : cam.z > 1 ? 'grab' : 'default';
     let tx = '';
     if (h && h.type === 'req') { const s = D.solicitudes.find(x => x.nota === h.id); tx = `<b>${esc(s.item || 'Sin ítem')} · ${esc(s.cliente || 'Sin cliente')}</b><br>${esc(s.titulo)}<br><i>Espera a ${esc(s.pelota.map(q => q.quien).join(', ') || 'nadie')}</i>`; }
-    else if (h && h.type === 'agent') tx = `<b>Susuwatari ${esc(AG.find(a => a.id === h.id).n)}</b>`;
+    else if (h && h.type === 'agent') { const a = AG.find(x => x.id === h.id); tx = `<b>Susuwatari ${esc(a.n)}</b><br>${esc(a.d)}<br><i>${esc(a.dice ? Object.values(a.dice).join(' · ') : a.activa ? 'Tiene trabajo en su sala' : 'Descansa: su sala está vacía')}</i>`; }
     else if (h && h.type === 'room') tx = `<b>${esc(sala[h.id].nombre)}</b> · ${enSala(h.id).length}<br><i>Clic derecho para acercar</i>`;
     else if (h) tx = `<b>${h.type === 'kam' ? 'Kamaji' : 'La caldera'}</b>`;
     tip.hidden = !tx; if (tx) { tip.innerHTML = tx; tip.style.left = (p.x / W * 100) + '%'; tip.style.top = (p.y / H * 100) + '%'; tip.style.transform = `translate(${p.x > W * .62 ? 'calc(-100% - 10px)' : '12px'}, ${p.y > H * .7 ? 'calc(-100% - 8px)' : '12px'})`; }
@@ -650,30 +741,34 @@ const coincide = (s, q) => !q || plano([s.item, s.titulo, s.cliente, s.solicitan
       else if (k === 'mas') zoomEn(p, 1.8); else if (k === 'menos') zoomEn(p, 1 / 1.8); else if (k === 'todo') verTodo();
       else if (k === 'pausa') $('pausa').click(); else if (k === 'viajes') repiteViajes(); });
   });
-  document.addEventListener('pointerdown', ev => { if (!menu.hidden && !menu.contains(ev.target)) cierraMenu(); });
-  window.addEventListener('scroll', cierraMenu, { passive: true });
+  document.addEventListener('pointerdown', ev => { if (!menu.hidden && !menu.contains(ev.target)) cierraMenu(); }, { signal: señal });
+  window.addEventListener('scroll', cierraMenu, { passive: true, signal: señal });
   cv.addEventListener('wheel', ev => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); zoomEn(pos(ev), ev.deltaY < 0 ? 1.25 : .8); }, { passive: false });
   $('zmas').onclick = () => zoomEn({ x: W / 2, y: H / 2 }, 1.5); $('zmenos').onclick = () => zoomEn({ x: W / 2, y: H / 2 }, 1 / 1.5); $('ztodo').onclick = verTodo;
-  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; if (!menu.hidden) cierraMenu(); else if (dst.z > 1) verTodo(); });
+  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; if (!menu.hidden) cierraMenu(); else if (dst.z > 1) verTodo(); }, { signal: señal });
+  $('pausa').textContent = pausa ? 'Reanudar' : 'Pausar';
   $('pausa').onclick = () => { pausa = !pausa; $('pausa').textContent = pausa ? 'Reanudar' : 'Pausar'; };
+  $('q').value = qtxt; $('q-n').textContent = busca ? `${D.solicitudes.filter(s => coincide(s, busca)).length} de ${D.solicitudes.length}` : '';
+  /* solo en la copia con datos incrustados: muestra cómo se ve la llegada de un corte nuevo */
+  if (!VIVO.sb && !CONFIG) { $('simula').hidden = false; $('simula').onclick = () => { const N = JSON.parse(JSON.stringify(D)), ord = FLUJO, s = N.solicitudes.find(x => x.estado === 'en-desarrollo') || N.solicitudes.find(x => ord.indexOf(x.estado) >= 0 && ord.indexOf(x.estado) < 9); if (!s) return; const de = s.estado, a = ord[ord.indexOf(de) + 1]; s.estado = a; N.salas.forEach(x => { if (x.estado === de) x.cantidad--; if (x.estado === a) x.cantidad++; }); const d = new Date(); N.generado = d.toLocaleDateString('sv-SE') + 'T' + d.toTimeString().slice(0, 8); aplicar(N); }; }
   function ciclo(ahora) {
     const rdt = Math.min(.05, (ahora - ultimo) / 1000), dt = pausa ? 0 : rdt; ultimo = ahora; T += dt;
     if (!(arr && arr.mov)) { const k = reduce ? 1 : Math.min(1, rdt * 9); cam.z += (dst.z - cam.z) * k; cam.x += (dst.x - cam.x) * k; cam.y += (dst.y - cam.y) * k; limita(cam); }
-    AG.forEach(a => mover(a, dt)); dibuja(T, dt); capas(T); requestAnimationFrame(ciclo);
+    if (gen !== GEN) return; /* llegó un corte nuevo: esta escena se retira */
+    dibuja(T, dt); capas(T); requestAnimationFrame(ciclo);
   }
   pintaPanel(); requestAnimationFrame(ciclo);
 })();
 
 /* ---------- gráficos de línea de los indicadores ---------- */
 const SERIE_COL = ['#1fb5aa', '#e8792f', '#a678e0'];
-let ventana = 30, grano = 'dia';
 const GRAFS = [
-  { t: '1 · Solicitudes y primera respuesta', sub: 'acumuladas', k: ['recibidas', 'respondidas'], n: ['Recibidas', 'Con primera respuesta'] },
-  { t: '2 · Estimaciones de Isidora', sub: 'acumuladas', k: ['estimadas', 'publicadas'], n: ['Entregadas', 'Publicadas en su hilo'] },
-  { t: '3 · Preguntas abiertas', sub: 'al cierre de cada día', k: ['preguntas_abiertas'], n: ['Preguntas abiertas'] },
-  { t: '4 · PR que esperan a un dev', sub: 'al cierre de cada día', k: ['pr_esperando'], n: ['PR esperando'] },
-  { t: '5 · Intervenciones de Camilo', sub: 'líneas de Historia por período', k: ['camilo_directas', 'camilo_con_ok', 'avisos_de_kamaji'], n: ['Directas', 'Con su OK', 'Avisos de Kamaji'], flujo: true },
-  { t: '6 · Spikes de PBP sin partir', sub: 'una medición por corte', k: ['spikes_sin_partir'], n: ['Spikes sin partir'], hist: true }
+  { t: 'Solicitudes y primera respuesta', sub: 'acumuladas', k: ['recibidas', 'respondidas'], n: ['Recibidas', 'Con primera respuesta'] },
+  { t: 'Estimaciones de Isidora', sub: 'acumuladas', k: ['estimadas', 'publicadas'], n: ['Entregadas', 'Publicadas en su hilo'] },
+  { t: 'Preguntas abiertas', sub: 'al cierre de cada día', k: ['preguntas_abiertas'], n: ['Preguntas abiertas'] },
+  { t: 'PR entregados que esperan a un dev', sub: 'PR sueltos, al cierre de cada día', k: ['pr_esperando'], n: ['PR esperando'] },
+  { t: 'Intervenciones de Camilo', sub: 'líneas de Historia por período', k: ['camilo_directas', 'camilo_con_ok', 'avisos_de_kamaji'], n: ['Directas', 'Con su OK', 'Avisos de Kamaji'], flujo: true },
+  { t: 'Spikes de PBP sin partir', sub: 'una medición por corte', k: ['spikes_sin_partir'], n: ['Spikes sin partir'], hist: true }
 ];
 function datosGraf(g) {
   const hoy = new Date(D.hoy + 'T12:00'), desde = ventana ? new Date(hoy - (ventana - 1) * 864e5) : null;
@@ -709,8 +804,7 @@ function pintaGrafs() {
     card.innerHTML = `<div class="gt">${esc(g.t)}<span>${esc(g.sub)}${grano === 'semana' && !g.hist ? ', por semana' : ''}</span></div>
       <div class="gl">${g.k.map((k, i) => `<span><i style="background:${SERIE_COL[i]}"></i>${esc(g.n[i])} <b>${ult && ult[k] != null ? n(ult[k]) : '—'}</b></span>`).join('')}</div>
       <div class="gp">${filas.length ? svg : '<p class="nota">Sin datos en esta ventana.</p>'}<div class="gtip" hidden></div></div>
-      ${g.hist && filas.length < 3 ? '<p class="nota">Se suma un punto por cada corte; todavía hay pocos.</p>' : ''}
-      <details><summary>Ver tabla</summary><table class="tabla"><tr><th>Fecha</th>${g.n.map(x => `<th class="c">${esc(x)}</th>`).join('')}</tr>${filas.slice().reverse().slice(0, 40).map(r => `<tr><td>${f(r.fecha)}</td>${g.k.map(k => `<td class="c num">${r[k] == null ? '—' : n(r[k])}</td>`).join('')}</tr>`).join('')}</table></details>`;
+      ${g.hist && filas.length < 3 ? '<p class="nota">Se suma un punto por cada corte; todavía hay pocos.</p>' : ''}`;
     cont.appendChild(card);
     const s = card.querySelector('svg'), tipg = card.querySelector('.gtip'), mira = card.querySelector('.mira'); if (!s) return;
     s.addEventListener('pointermove', ev => { const rc = s.getBoundingClientRect(), px = (ev.clientX - rc.left) / rc.width * W; let r = filas[0], best = 1e9; filas.forEach(q => { const d = Math.abs(X(q) - px); if (d < best) { best = d; r = q; } });
@@ -720,7 +814,28 @@ function pintaGrafs() {
     s.addEventListener('pointerleave', () => { tipg.hidden = true; mira.setAttribute('visibility', 'hidden'); });
   });
 }
+/* ---------- dos vistas más: cuántas solicitudes hay en cada etapa, y cuáles llevan más tiempo sin cambiar de sala ---------- */
+(function () {
+  const ETAPAS = [['Entrada y decisión', ['nueva', 'ruteada', 'spike-levantada', 'requiere-decision-po'], '#9687c6'], ['Investigación', ['en-isidora', 'preguntas-pendientes', 'investigacion-cerrada'], '#e8792f'], ['Desarrollo', ['en-desarrollo'], '#a678e0'], ['PR listo', ['pr-listo'], '#acd400'], ['Con el dev', ['con-dev'], '#1fb5aa'], ['Cerradas', FINALES, '#cce0d9']];
+  const fl = D.flujo || []; let a = '';
+  if (fl.length > 1) {
+    const W = 520, H = 210, m = { l: 30, r: 12, t: 10, b: 22 }, tot = r => ETAPAS.reduce((s, e) => s + e[1].reduce((x, k) => x + (r[k] || 0), 0), 0), max = Math.max(1, ...fl.map(tot)), paso = max <= 10 ? 2 : max <= 20 ? 5 : 10, tope = Math.ceil(max / paso) * paso;
+    const X = i => m.l + i / (fl.length - 1) * (W - m.l - m.r), Y = v => m.t + (1 - v / tope) * (H - m.t - m.b), base = fl.map(() => 0);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Solicitudes por etapa en cada corte">`;
+    for (let v = 0; v <= tope; v += paso) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.1)"/><text x="${m.l - 6}" y="${Y(v) + 3.5}" text-anchor="end" class="eje">${v}</text>`;
+    ETAPAS.slice().reverse().forEach(e => { const arr = fl.map(r => e[1].reduce((x, k) => x + (r[k] || 0), 0)), abajo = base.slice(); arr.forEach((v, i) => base[i] += v);
+      svg += `<polygon fill="${e[2]}" fill-opacity=".85" stroke="#210b6a" stroke-width="1" points="${base.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')} ${abajo.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).reverse().join(' ')}"/>`; });
+    svg += `<text x="${m.l}" y="${H - 5}" class="eje">${f(fl[0].fecha)}</text><text x="${W - m.r}" y="${H - 5}" text-anchor="end" class="eje">${f(fl[fl.length - 1].fecha)}</text></svg>`;
+    const u = fl[fl.length - 1];
+    a = `<div class="graf card"><div class="gt">Dónde está el trabajo<span>solicitudes por etapa, en cada corte diario</span></div><div class="gl">${ETAPAS.map(e => `<span><i style="background:${e[2]};height:9px;border-radius:2px"></i>${e[0]} <b>${e[1].reduce((x, k) => x + (u[k] || 0), 0)}</b></span>`).join('')}</div><div class="gp">${svg}</div><p class="nota" style="margin:8px 0 0">Si una franja engorda y la siguiente no, ahí se está juntando el trabajo.</p></div>`;
+  }
+  const col = e => (ETAPAS.find(x => x[1].includes(e)) || [0, 0, '#9687c6'])[2], nom = e => (D.salas.find(x => x.estado === e) || {}).nombre || e;
+  const viejas = D.solicitudes.filter(s => !FINALES.includes(s.estado) && s.dias_en_sala != null).sort((x, y) => y.dias_en_sala - x.dias_en_sala).slice(0, 8), mx = Math.max(1, ...viejas.map(s => s.dias_en_sala));
+  const b = viejas.length ? `<div class="graf card"><div class="gt">Las que más llevan en la misma sala<span>días corridos sin cambiar de sala</span></div><div style="margin-top:8px">${viejas.map(s => `<div class="barra"><span class="bk"><b>${jk(s.item || s.cliente || 'Sin ítem')}</b> <span>· ${esc(nom(s.estado))}</span></span><span class="bb"><i style="width:${Math.max(4, s.dias_en_sala / mx * 100)}%;background:${col(s.estado)}"></i></span><span class="num">${s.en_sala_desde_antes ? 'más de ' : ''}${pl(s.dias_en_sala, 'día', 'días')}</span></div>`).join('')}</div><p class="nota" style="margin:8px 0 0">El registro de salas parte el ${f((fl[0] || {}).fecha)}: lo anterior sale como «más de».</p></div>` : '';
+  $('extra').innerHTML = a + b; $('extra').hidden = !(a || b);
+})();
 pintaGrafs();
+if (VIVO.pie) VIVO.pie();
 }
 
 /* ---------- la puerta: con datos incrustados abre directo; sin ellos, los pide con sesión @rflex.cl ---------- */
@@ -740,9 +855,9 @@ pintaGrafs();
     if (!s || enCurso || listo) return; enCurso = true; $('p-google').hidden = true; msg('Leyendo la caldera…');
     const { data, error } = await SB.rpc('caldera_payload');
     if (error || !data || !Array.isArray(data.solicitudes)) { enCurso = false; msg(error ? (error.message || 'No se pudo leer la caldera.') : 'La respuesta no trae solicitudes.'); $('p-salir').hidden = false; return; }
-    D = data; listo = true; P.hidden = true; $('logo-p').innerHTML = ''; /* el logo repite ids de recorte: uno solo en la página */ $('wrap').hidden = false; arrancar();
-    const b = document.createElement('button'); b.className = 'sesion'; b.textContent = 'Cerrar sesión'; b.onclick = salir;
-    $('pie-sesion').append(' · ' + ((s.user && s.user.email) || '') + ' · ', b);
+    D = data; listo = true; P.hidden = true; $('logo-p').innerHTML = ''; /* el logo repite ids de recorte: uno solo en la página */ $('wrap').hidden = false;
+    VIVO.pie = () => { const b = document.createElement('button'); b.className = 'sesion'; b.textContent = 'Cerrar sesión'; b.onclick = salir; $('pie-sesion').append(' · ' + ((s.user && s.user.email) || '') + ' · ', b); };
+    VIVO.sb = SB; arrancar(); vigila(SB);
   };
   const volviendo = /[?&]code=/.test(location.search) || /access_token=/.test(location.hash);
   SB.auth.onAuthStateChange((ev, s) => { if (s && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) entrar(s); });
